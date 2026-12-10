@@ -1,0 +1,83 @@
+import React, { useState } from 'react';
+import { X } from 'lucide-react';
+import { api } from '../services/api.js';
+import { categoryNames, types } from '../utils/ledger.js';
+
+export function TransactionDialog({ transaction, defaultDate, entries, funds = [], defaultFundId, onClose, onSaved }) {
+  const [fields, setFields] = useState(transaction ? { ...transaction, amount: String(transaction.cents / 100) } : {
+    date: defaultDate, fundId: defaultFundId || '',
+    type: 'expense', category: '', amount: '', description: '',
+  });
+  const [creatingCategory, setCreatingCategory] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const categories = [...new Set([
+    ...categoryNames[fields.type],
+    ...entries.filter((item) => item.type === fields.type).map((item) => item.category),
+    ...(!creatingCategory && fields.category ? [fields.category] : []),
+  ])];
+  function change(event) {
+    const { name, value } = event.target;
+    setFields({ ...fields, [name]: value });
+  }
+  function selectType(type) {
+    if (type === fields.type) return;
+    setCreatingCategory(false);
+    setFields({ ...fields, type, category: '' });
+  }
+  function selectCategory(event) {
+    const value = event.target.value;
+    setCreatingCategory(value === 'new');
+    setFields({ ...fields, category: value.startsWith('saved:') ? value.slice(6) : '' });
+  }
+  async function submit(event) {
+    event.preventDefault();
+    const name = fields.category.trim();
+    if (!name) {
+      setError('Enter a category name.');
+      return;
+    }
+    const category = categories.find((item) => item.toLowerCase() === name.toLowerCase()) || name;
+    setSaving(true);
+    setError('');
+    try {
+      const result = await api('/transactions' + (transaction ? '/' + encodeURIComponent(transaction.id) : ''), {
+        method: transaction ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...fields, category, cents: Math.round(Number(fields.amount) * 100) }),
+      });
+      onSaved(result);
+    } catch (failure) {
+      setError(failure.message);
+      setSaving(false);
+    }
+  }
+  return <dialog ref={(element) => { if (element && !element.open) element.showModal(); }} onCancel={(event) => { event.preventDefault(); if (!saving) onClose(); }}>
+    <form onSubmit={submit}>
+      <div className="dialog-heading"><h2>{transaction ? 'Edit transaction' : 'Add transaction'}</h2>
+        <button className="icon-button" type="button" aria-label="Close" disabled={saving} onClick={onClose}><X size={20}/></button></div>
+      <div className="form-grid">
+        <div className="segmented full" aria-label="Transaction type">
+          {Object.entries(types).map(([key, label]) => <button key={key} type="button" aria-pressed={fields.type === key}
+            onClick={() => selectType(key)}>{label}</button>)}
+        </div>
+        <label>Date<input name="date" type="date" min="2000-01-01" max="2099-12-31" value={fields.date} onChange={change} required/></label>
+        <label>Amount (₹)<input name="amount" type="number" step="0.01" placeholder="0.00" value={fields.amount} onChange={change} required/></label>
+        <label>Category<select value={creatingCategory ? 'new' : fields.category ? 'saved:' + fields.category : ''} onChange={selectCategory} required>
+          <option value="" disabled>Choose a category</option>
+          <option value="new">+ New category</option>
+          {categories.map((name) => <option key={name} value={'saved:' + name}>{name}</option>)}
+        </select></label>
+        {creatingCategory && <label>New category name<input name="category" placeholder="e.g. Pet care" maxLength={80} value={fields.category} onChange={change} required/></label>}
+        {funds.length > 0 && <label>Record in<select name="fundId" value={fields.fundId || ''} onChange={change}>
+          <option value="">Journal</option>
+          {funds.map((fund) => <option key={fund.id} value={fund.id}>{fund.name}</option>)}
+        </select></label>}
+        <label className="full">Description<input name="description" placeholder="Optional note" maxLength={150} value={fields.description} onChange={change}/></label>
+      </div>
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="dialog-actions"><button className="button" type="button" disabled={saving} onClick={onClose}>Cancel</button>
+        <button className="button primary" disabled={saving}>{saving ? 'Saving…' : 'Save transaction'}</button></div>
+    </form>
+  </dialog>;
+}

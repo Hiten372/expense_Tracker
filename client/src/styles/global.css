@@ -1,0 +1,132 @@
+﻿@import "tailwindcss";
+
+@layer base {
+  :root {
+    font-family: Inter, "Segoe UI", system-ui, sans-serif;
+    --muted: #475569;
+    --line: #e2e8f0;
+  }
+  button:not(:disabled) { cursor: pointer; }
+  button:disabled { @apply opacity-50; }
+  :where(a, button, input, select):focus-visible { @apply outline-2 outline-offset-2 outline-teal-700; }
+}
+
+@layer components {
+  .button { @apply inline-flex min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 transition; }
+  .button:hover:not(:disabled) { @apply bg-slate-50; }
+  .button.primary { @apply border-teal-800 bg-teal-800 text-white; }
+  .button.primary:hover:not(:disabled) { @apply bg-teal-900; }
+  .button.delete-button { @apply border-red-700 bg-red-700 text-white; }
+  .button.delete-button:hover:not(:disabled) { @apply bg-red-800; }
+  .icon-button { @apply inline-grid size-9 shrink-0 place-items-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900; }
+  .icon-button.danger { @apply hover:bg-red-50 hover:text-red-700; }
+
+  .panel { @apply min-w-0 rounded-2xl border border-slate-200 bg-white shadow-xs; }
+  .panel-heading { @apply flex flex-wrap items-center justify-between gap-3; }
+  .panel-heading h2, dialog h2 { @apply text-lg font-bold tracking-tight; }
+  .panel-heading p { @apply mt-1 text-sm text-slate-600; }
+  .stat { @apply p-4 sm:p-5; }
+  .stat-heading { @apply mb-2 flex items-center gap-2; }
+  .stat h2 { @apply text-sm font-semibold text-slate-600; }
+  .stat > strong { @apply block text-xl font-bold tracking-tight tabular-nums wrap-anywhere; }
+  .metric-icon, .entry-icon { @apply inline-grid size-9 shrink-0 place-items-center rounded-lg; }
+  .green, .entry-icon.income { @apply bg-emerald-50 text-emerald-800; }
+  .orange, .entry-icon.expense { @apply bg-orange-50 text-orange-800; }
+  .purple, .entry-icon.transfer { @apply bg-teal-50 text-teal-800; }
+  .neutral { @apply bg-slate-100 text-slate-700; }
+
+  .segmented { @apply inline-flex max-w-full gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1; }
+  .segmented button { @apply rounded-lg px-2.5 py-1.5 text-sm font-semibold whitespace-nowrap text-slate-600 hover:text-teal-900 sm:px-3; }
+  .segmented button[aria-pressed="true"] { @apply bg-white text-teal-900 shadow-xs; }
+  .date-step { @apply flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-0.5; }
+  .date-step label { @apply relative flex min-w-32 items-center justify-center gap-2 px-1 text-sm font-semibold whitespace-nowrap focus-within:rounded-lg focus-within:ring-2 focus-within:ring-teal-700; }
+  .date-step input { @apply absolute inset-0 h-full w-full cursor-pointer opacity-0; }
+  .date-step input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+
+  .activity { @apply mt-6 grid min-w-0 gap-3; }
+  .activity-heading { @apply flex flex-wrap items-center justify-between gap-2; }
+  .activity-heading h2 { @apply text-lg font-bold tracking-tight; }
+  .journal-empty { @apply grid justify-items-center gap-3 px-4 py-10 text-center sm:py-14; }
+  .journal-empty h3, .day-card h3 { @apply text-base font-bold; }
+  .journal-empty p, .empty { @apply text-sm text-slate-600; }
+  .empty { @apply py-8 text-center; }
+  .day-card { @apply overflow-hidden; }
+  .day-card header { @apply flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3; }
+  .day-card header span { @apply text-xs text-slate-600; }
+  .day-card header strong { @apply ml-1 text-slate-900; }
+  .day-columns { @apply grid gap-3 p-3 sm:p-4 2xl:grid-cols-2; }
+  .day-group { @apply min-w-0; }
+  .day-group:only-child, .day-group.transfer { @apply col-span-full; }
+  .day-group-title, .journal-row { @apply flex min-w-0 items-center gap-2; }
+  .day-group-title { @apply justify-between rounded-lg bg-emerald-50 px-2.5 py-2 text-sm font-semibold text-emerald-800; }
+  .expense .day-group-title { @apply bg-orange-50 text-orange-800; }
+  .transfer .day-group-title { @apply bg-teal-50 text-teal-800; }
+  .journal-row { @apply border-b border-slate-100 py-2 text-sm last:border-0; }
+  .journal-row > div:nth-child(2) { @apply min-w-0 flex-1 wrap-anywhere; }
+  .journal-row small { @apply mt-0.5 block text-xs text-slate-600; }
+  .row-value { @apply font-semibold whitespace-nowrap tabular-nums; }
+  .row-actions { @apply flex shrink-0 items-center print:hidden; }
+  .journal-row .entry-icon { @apply size-7 sm:size-9; }
+  .row-actions .icon-button { @apply size-7 sm:size-9; }
+  .year-summary { @apply mt-5 overflow-hidden; }
+  .year-summary .panel-heading { @apply px-4 py-4; }
+  .table-scroll { @apply overflow-x-auto; }
+  .year-summary table { @apply w-full whitespace-nowrap tabular-nums; }
+  .year-summary th, .year-summary td { @apply border-b border-slate-100 px-3 py-2 text-right text-sm first:text-left sm:px-4; }
+  .year-summary th { @apply bg-slate-50 text-xs font-semibold text-slate-600; }
+  .month-link { @apply inline-flex items-center gap-1 rounded-md py-1 font-semibold text-teal-800 hover:underline; }
+
+  .chart-panel, .breakdown { @apply p-4 sm:p-5; }
+  .chart-toggle { @apply mt-3; }
+  .legend { @apply flex flex-wrap gap-3 text-xs text-slate-600; }
+  .legend span { @apply flex items-center gap-1.5; }
+  .legend i, .category-list i { @apply size-2.5 shrink-0 rounded-sm bg-teal-700; }
+  .legend span:last-child i { @apply bg-orange-400; }
+  .chart { @apply mt-6 grid h-52 grid-cols-[auto_minmax(0,1fr)] gap-2 sm:h-60; }
+  .axis { @apply flex flex-col justify-between pb-5 text-right text-[10px] whitespace-nowrap text-slate-600; }
+  .plot { @apply relative min-w-0; }
+  .gridlines { @apply pointer-events-none absolute inset-x-0 top-1.5 bottom-6 flex flex-col justify-between; }
+  .gridlines i { @apply block border-t border-dashed border-slate-200; }
+  .bars { @apply absolute inset-x-0 top-1.5 bottom-0 grid gap-0.5; }
+  .bar-group { @apply relative grid min-w-0 grid-rows-[minmax(0,1fr)_24px] rounded-md text-slate-600 hover:bg-teal-50 focus-visible:bg-teal-50; }
+  .bar-group.selected { @apply bg-teal-50 text-teal-900; }
+  .bar-pair { @apply flex items-end justify-center gap-0.5; }
+  .bar-pair i { @apply w-[30%] max-w-4 rounded-t-sm bg-teal-700; }
+  .bar-pair i:nth-child(2) { @apply bg-orange-400; }
+  .bar-pair i.negative { background: repeating-linear-gradient(45deg, #607c73 0 3px, #e1f0e9 3px 6px); }
+  .month-label { @apply self-end text-[9px] font-semibold sm:text-xs; }
+  .chart-tip { @apply pointer-events-none absolute bottom-1/2 left-1/2 z-10 hidden -translate-x-1/2 rounded-lg bg-slate-900 px-2 py-1.5 text-left text-xs whitespace-nowrap text-white; }
+  .bar-group:hover .chart-tip, .bar-group:focus-visible .chart-tip { @apply block; }
+  .donut { @apply mx-auto my-4 grid size-36 place-items-center rounded-full bg-slate-100; }
+  .donut > div { @apply flex size-28 flex-col items-center justify-center gap-1 rounded-full bg-white px-2 text-center; }
+  .donut span { @apply max-w-full text-xs wrap-anywhere text-slate-600; }
+  .donut strong { @apply max-w-full text-base font-bold tracking-tight wrap-anywhere; }
+  .category-list { @apply grid gap-1; }
+  .category-list > p { @apply py-3 text-center text-sm text-slate-600; }
+  .category-list button { @apply grid grid-cols-[minmax(0,1fr)_auto_auto_14px] items-center gap-2 rounded-lg px-2 py-2 text-left text-xs hover:bg-slate-50; }
+  .category-list button[aria-pressed="true"] { @apply bg-teal-50; }
+  .category-list button span:first-child { @apply flex min-w-0 items-center gap-2 wrap-anywhere; }
+
+  dialog { @apply m-auto max-h-[calc(100dvh-1rem)] w-full max-w-lg overflow-auto rounded-t-2xl border border-slate-200 bg-white text-slate-900 shadow-xl sm:w-[calc(100%-2rem)] sm:rounded-2xl; }
+  dialog::backdrop { @apply bg-slate-950/50; }
+  dialog form, .delete-dialog { @apply p-5 sm:p-6; }
+  .dialog-heading, .dialog-actions { @apply flex items-center justify-between gap-3; }
+  .dialog-actions { @apply mt-4 justify-end; }
+  .form-grid { @apply mt-4 grid grid-cols-2 gap-3; }
+  .form-grid label { @apply grid min-w-0 gap-1.5 text-sm font-semibold; }
+  .form-grid input, .form-grid select { @apply min-h-10 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-normal; }
+  .form-grid .full { @apply col-span-full; }
+  .form-grid .segmented button { @apply flex-1; }
+  .delete-dialog p { @apply mt-3 text-sm text-slate-600; }
+  dialog .error { @apply mt-3 rounded-lg bg-red-50 p-2.5 text-sm text-red-800; }
+}
+
+@media (max-width: 639px) {
+  dialog:modal { margin: auto auto 0; }
+}
+
+@media print {
+  .panel { break-inside: avoid; box-shadow: none; }
+  .activity-heading button, .journal-empty button, dialog { display: none; }
+  .donut, .chart, .day-group-title { print-color-adjust: exact; }
+}
