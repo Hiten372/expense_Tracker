@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import {
   ArrowDownLeft,
   ArrowLeftRight,
@@ -44,7 +44,7 @@ export function EntryList({
   return (
     <section className="activity">
       <div className="activity-heading">
-        <h2>{title}</h2>
+        <h2>{title} <span className="activity-count">{entries.length}</span></h2>
         {onBack && (
           <button className="button" onClick={onBack}>
             All categories
@@ -56,7 +56,7 @@ export function EntryList({
           <span className="metric-icon purple">
             <BookOpen size={22} />
           </span>
-          <h3>{loading ? "Loading transactions…" : "No transactions yet"}</h3>
+          <h3>{loading ? "Loading transactions…" : emptyTitle}</h3>
           {!loading && onAdd && (
             <>
               <p>Add income or an expense to start tracking this period.</p>
@@ -110,7 +110,7 @@ export function EntryList({
                           </small>
                         )}
                       </div>
-                      <span className="row-value">{money(item.cents)}</span>
+                      <span className={"row-value amount-" + type}>{money(item.cents)}</span>
                       <div className="row-actions">
                         <button
                           className="icon-button"

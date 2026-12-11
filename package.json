@@ -8,8 +8,9 @@
   "scripts": {
     "dev": "npm run dev -w client",
     "server": "npm start -w server",
-    "start": "npm start -w server",
+    "start": "npm start -w client",
     "build": "npm run build -w client",
-    "claim-ledger": "npm run claim-ledger -w server --"
+    "claim-ledger": "npm run claim-ledger -w server --",
+    "build:site": "node scripts/build-site.mjs"
   }
 }

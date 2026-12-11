@@ -1,4 +1,4 @@
-function validate(body) {
+export function parseTransaction(body) {
   const { date, type, category, description, cents, fundId } = body ?? {};
   if (typeof date !== 'string' || !/^20\d\d-\d\d-\d\d$/.test(date)) return null;
   const parsed = new Date(date);
@@ -13,7 +13,7 @@ function validate(body) {
   };
 }
 export function validateTransaction(req, res, next) {
-  const values = validate(req.body);
+  const values = parseTransaction(req.body);
   if (!values) return res.status(400).json({ error: 'Check the date, category and amount.' });
   req.transaction = values;
   next();

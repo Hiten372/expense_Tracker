@@ -1,25 +1,24 @@
-﻿import React, { useEffect } from 'react';
+import React from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Download, Plus, Printer } from 'lucide-react';
-import { exportCsv, periodLabel, shiftDate } from '../utils/ledger.js';
+import { exportCsv, periodLabel, shiftDate, today } from '../utils/ledger.js';
 
-export function PageHeading({ title, onAdd }) {
-  useEffect(() => {
-    document.title = title + ' | Ledger';
-  }, [title]);
-  return <header className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-7">
-    <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-    {onAdd && <button className="button primary min-h-11 print:hidden" onClick={onAdd}><Plus size={18} />Add transaction</button>}
+export function PageHeading({ title, subtitle, onAdd, children }) {
+  return <header className="page-heading">
+    <div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
+    <div className="heading-actions">{children}
+      {onAdd && <button className="button primary" onClick={onAdd}><Plus size={19} />Add transaction</button>}
+    </div>
   </header>;
 }
 
 export function ReportToolbar({ children, entries, fileLabel, printLabel }) {
   return <>
-    <p className="mb-3 hidden text-sm print:block">{printLabel}</p>
-    <div className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-xs sm:gap-3 sm:p-3 print:hidden">
+    <p className="print-period">{printLabel}</p>
+    <div className="report-toolbar">
       {children}
-      <div className="flex flex-wrap gap-2 sm:ml-auto">
-        <button className="button" disabled={!entries.length} onClick={() => exportCsv(entries, fileLabel)}><Download size={15} />CSV</button>
-        <button className="button" onClick={() => window.print()}><Printer size={15} />Print / PDF</button>
+      <div className="report-actions">
+        <button className="button" disabled={!entries.length} onClick={() => exportCsv(entries, fileLabel)}><Download size={16} /> Export CSV</button>
+        <button className="button" onClick={() => window.print()}><Printer size={16} /> Print / PDF</button>
       </div>
     </div>
   </>;
@@ -27,17 +26,31 @@ export function ReportToolbar({ children, entries, fileLabel, printLabel }) {
 
 export function SegmentedControl({ label, options, value, onChange }) {
   return <div className="segmented" role="group" aria-label={label}>
-    {options.map((option) => <button key={option} aria-pressed={value === option} onClick={() => onChange(option)}>{option}</button>)}
+    {options.map((option) => <button key={option} type="button" aria-pressed={value === option} onClick={() => onChange(option)}>{option}</button>)}
   </div>;
 }
 
-export function DateStepper({ date, range, onChange }) {
+export function DateStepper({ date, range = 'Monthly', onChange }) {
+  const type = range === 'Monthly' ? 'month' : 'date';
+  const value = range === 'Monthly' ? date.slice(0, 7) : date;
   return <div className="date-step">
-    <button className="icon-button" aria-label="Previous period" onClick={() => onChange(shiftDate(date, range, -1))}><ChevronLeft size={18} /></button>
-    <label><CalendarDays size={16} /><span>{periodLabel(date, range)}</span>
-      <input aria-label="Jump to date" type="date" min="2000-01-01" max="2099-12-31" value={date}
-        onChange={(event) => { if (event.target.validity.valid && event.target.value) onChange(event.target.value); }} />
+    <button className="icon-button" aria-label="Previous period" disabled={shiftDate(date, range, -1) === date}
+      onClick={() => onChange(shiftDate(date, range, -1))}><ChevronLeft size={17} /></button>
+    <label><CalendarDays size={16} aria-hidden="true" /><span>{periodLabel(date, range)}</span>
+      <input aria-label="Jump to date" type={type} min={type === 'month' ? '2000-01' : '2000-01-01'}
+        max={type === 'month' ? '2099-12' : '2099-12-31'} value={value}
+        onClick={(event) => { try { event.currentTarget.showPicker?.(); } catch { /* Native input remains available. */ } }}
+        onChange={(event) => {
+          if (event.target.validity.valid && event.target.value) onChange(type === 'month' ? event.target.value + '-01' : event.target.value);
+        }} />
     </label>
-    <button className="icon-button" aria-label="Next period" onClick={() => onChange(shiftDate(date, range, 1))}><ChevronRight size={18} /></button>
+    <button className="icon-button" aria-label="Next period" disabled={shiftDate(date, range, 1) === date}
+      onClick={() => onChange(shiftDate(date, range, 1))}><ChevronRight size={17} /></button>
   </div>;
+}
+
+export function entryDate(date, range = 'Monthly') {
+  const now = today();
+  const length = range === 'Yearly' ? 4 : 7;
+  return range !== 'Daily' && now.slice(0, length) === date.slice(0, length) ? now : date;
 }

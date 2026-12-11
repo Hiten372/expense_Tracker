@@ -1,5 +1,7 @@
-﻿import React, { useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+'use client';
+
+import React, { useState } from 'react';
+import { useLedger } from '../layouts/LedgerLayout.jsx';
 import { Breakdown } from '../components/Breakdown.jsx';
 import { CashChart } from '../components/CashChart.jsx';
 import { EntryList } from '../components/Journal.jsx';
@@ -7,7 +9,7 @@ import { DateStepper, PageHeading, ReportToolbar, SegmentedControl } from '../co
 import { periodLabel, today } from '../utils/ledger.js';
 
 export function ChartsPage() {
-  const { date, setDate, journalEntries, addTransaction, listProps } = useOutletContext();
+  const { date, setDate, journalEntries, addTransaction, listProps } = useLedger();
   const [scope, setScope] = useState('Monthly');
   const [type, setType] = useState('expense');
   const [category, setCategory] = useState('');
@@ -24,7 +26,7 @@ export function ChartsPage() {
   }
 
   return <>
-    <PageHeading title="Charts" onAdd={() => addTransaction(allTime || today().startsWith(month) ? today() : date)} />
+    <PageHeading title="Charts" description="Understand where your money comes from and where it goes." onAdd={() => addTransaction(allTime || today().startsWith(month) ? today() : date)} />
     <ReportToolbar entries={category ? categoryEntries : chartEntries} fileLabel={allTime ? 'all' : month}
       printLabel={allTime ? 'All time' : periodLabel(date, 'Monthly')}>
       <SegmentedControl label="Chart period" options={['Monthly', 'All time']} value={scope} onChange={(next) => { setScope(next); setCategory(''); }} />

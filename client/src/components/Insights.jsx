@@ -1,0 +1,131 @@
+import React, { useState } from 'react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, BarChart3, CircleDollarSign, Donut, Wallet } from 'lucide-react';
+import Link from 'next/link';
+import { money, months, summarize } from '../utils/ledger.js';
+import { EmptyState } from './TransactionTable.jsx';
+
+const metricIcons = { balance: Wallet, income: ArrowDownLeft, expense: ArrowUpRight, transfer: ArrowLeftRight, opening: CircleDollarSign };
+const palette = ['#355bdd', '#39a995', '#f2a35e', '#9b7fea', '#79a9f7', '#aebad3'];
+
+export function Metric({ label, cents, type, description, loading }) {
+  const Icon = metricIcons[type];
+  return <section className={'metric-card panel ' + (type === 'balance' ? 'hero-metric' : '')}>
+    <span className={'metric-icon ' + type}><Icon size={19} aria-hidden="true" /></span>
+    <h2>{label}</h2>
+    {loading ? <span className="metric-skeleton" aria-label="Loading" /> : <strong>{money(cents)}</strong>}
+    <p>{description}</p>
+  </section>;
+}
+
+const shortMoney = new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 });
+function axisMoney(value) {
+  return (value < 0 ? '−' : '') + '₹' + shortMoney.format(Math.abs(value) / 100);
+}
+function niceStep(value) {
+  if (!value) return 0;
+  const magnitude = 10 ** Math.floor(Math.log10(value));
+  const coefficient = value / magnitude;
+  return ([1, 2, 2.5, 5, 10].find((candidate) => candidate >= coefficient) || 10) * magnitude;
+}
+
+export function CashFlow({ entries, date, onMonth, loading, title = 'Cash flow', initialMonths = 6, acrossYears = false }) {
+  const [count, setCount] = useState(initialMonths);
+  const selected = date.slice(0, 7);
+  const years = [...new Set(entries.map((entry) => entry.date.slice(0, 4)))].sort();
+  const series = acrossYears ? years.map((key) => ({ key, label: key, totals: summarize(entries.filter((entry) => entry.date.startsWith(key))) }))
+    : Array.from({ length: count }, (_, index) => {
+      const [year, month] = selected.split('-').map(Number);
+      const key = new Date(Date.UTC(year, month - count + index, 1)).toISOString().slice(0, 7);
+      return { key, label: months[Number(key.slice(5, 7)) - 1], totals: summarize(entries.filter((entry) => entry.date.startsWith(key))) };
+    }).filter(({ key }) => key >= '2000-01');
+  const values = series.flatMap(({ totals }) => [totals.income, totals.expense]);
+  const positive = Math.max(0, ...values);
+  const negative = Math.abs(Math.min(0, ...values));
+  const step = Math.max(1, niceStep((positive + negative) / 3));
+  const high = Math.ceil(positive / step) * step;
+  const low = -Math.ceil(negative / step) * step;
+  const span = high - low || 1;
+  const zero = (high / span) * 100;
+  const ticks = Array.from({ length: Math.round((high - low) / step) + 1 }, (_, index) => high - index * step);
+  const [inspected, setInspected] = useState(null);
+  const activeBucket = series.find(({ key }) => key === inspected) || series.find(({ key }) => key === selected);
+  const showDetails = inspected && activeBucket;
+
+  function bar(value, type) {
+    return <span className={'chart-bar ' + type} style={{ height: Math.abs(value) / span * 100 + '%',
+      top: (value >= 0 ? zero - value / span * 100 : zero) + '%' }} />;
+  }
+
+  return <section className="panel cash-panel">
+    <div className="panel-heading">
+      <div><h2>{title}</h2><p>Income and expenses over time</p></div>
+      {!acrossYears && <select className="compact-select" aria-label="Cash flow range" value={count}
+        onChange={(event) => { setInspected(null); setCount(Number(event.target.value)); }}>
+        <option value="6">6 months</option><option value="12">12 months</option>
+      </select>}
+    </div>
+    <div className="chart-legend"><span><i className="income" /> Income</span><span><i className="expense" /> Expenses</span>
+      {showDetails && <strong className="chart-detail">{activeBucket.label} · {money(activeBucket.totals.income)} in · {money(activeBucket.totals.expense)} out</strong>}
+    </div>
+    {loading ? <div className="chart-loading" role="status" aria-label="Loading cash flow" />
+      : !positive && !negative ? <EmptyState title="No cash flow to show" description="Income and expenses will appear here when you record them." icon={BarChart3} />
+      : <div className="cash-chart" style={{ '--buckets': Math.min(series.length, 12) }}>
+        <div className="cash-axis" aria-hidden="true">{ticks.map((tick) => <span key={tick}
+          style={{ top: (high - tick) / span * 100 + '%' }}>{axisMoney(tick)}</span>)}</div>
+        <div className="cash-plot" style={series.length > 12 ? { '--buckets': series.length, minWidth: series.length * 48 } : undefined}>
+          {ticks.map((tick) => <span className="gridline" key={tick} style={{ top: (high - tick) / span * 100 + '%' }} aria-hidden="true" />)}
+          {series.map(({ key, label, totals }) => <button key={key} className={'chart-column' + (key === selected ? ' selected' : '')}
+            type="button" aria-label={key + ', income ' + money(totals.income) + ', expenses ' + money(totals.expense)}
+            title={label + ' · ' + money(totals.income) + ' income · ' + money(totals.expense) + ' expenses'}
+            onMouseEnter={() => setInspected(key)} onMouseLeave={() => setInspected(null)} onFocus={() => setInspected(key)}
+            onBlur={() => setInspected(null)} onClick={() => onMonth?.(key.length === 4 ? key + '-01-01' : key + '-01')}>
+            {bar(totals.income, 'income')}{bar(totals.expense, 'expense')}<span className="chart-month" aria-hidden="true">{label}</span>
+          </button>)}
+        </div>
+      </div>}
+  </section>;
+}
+
+export function CategoryBreakdown({ entries, type = 'expense', loading, onCategory, dashboard = false, category = '', period }) {
+  const grouped = new Map();
+  for (const entry of entries) {
+    if (entry.type === type) grouped.set(entry.category, (grouped.get(entry.category) || 0) + entry.cents);
+  }
+  const sorted = [...grouped].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]) || a[0].localeCompare(b[0]));
+  const total = sorted.reduce((sum, [, cents]) => sum + cents, 0);
+  const magnitude = sorted.reduce((sum, [, cents]) => sum + Math.abs(cents), 0);
+  const chartGroups = sorted.length <= 5 ? sorted : [...sorted.slice(0, 4), ['Remaining categories', sorted.slice(4).reduce((sum, [, cents]) => sum + Math.abs(cents), 0)]];
+  let angle = 0;
+  const slices = chartGroups.map(([, cents], index) => {
+    const start = angle;
+    angle += Math.abs(cents) / (magnitude || 1) * 360;
+    return palette[index % palette.length] + ' ' + start + 'deg ' + angle + 'deg';
+  });
+  const verb = { expense: 'spent', income: 'received', transfer: 'transferred' }[type];
+  const label = { expense: 'Spending by category', income: 'Income by category', transfer: 'Transfers by category' }[type];
+
+  return <section className="panel category-panel">
+    <div className="panel-heading"><div><h2>{label}</h2><p>{dashboard ? 'A breakdown of your expenses' : 'Select a category to see its transactions'}</p></div>
+      <span className="panel-icon"><Donut size={18} aria-hidden="true" /></span></div>
+    {loading ? <div className="chart-loading donut-loading" role="status" aria-label="Loading categories" />
+      : !sorted.length ? <EmptyState title={'No ' + (type === 'expense' ? 'expenses' : type === 'transfer' ? 'transfers' : 'income') + ' in this period'}
+        description="Category totals will appear here as you add transactions." icon={Donut} />
+      : <div className="category-content">
+        <div className="donut" style={{ background: magnitude ? 'conic-gradient(' + slices.join(', ') + ')' : undefined }}>
+          <div className="donut-hole"><span>Total {verb}</span><strong>{money(total)}</strong></div>
+        </div>
+        <div className="category-legend">
+          {(dashboard ? chartGroups : sorted).map(([name, cents], index) => {
+            const remaining = dashboard && sorted.length > 5 && index === 4;
+            const color = palette[dashboard ? index : Math.min(index, 4)];
+            const copy = <><i style={{ background: color }} /><span>{name}</span><strong>{magnitude ? Math.round(Math.abs(cents) / magnitude * 100) : 0}%</strong></>;
+            return dashboard ? <Link key={index} title={remaining ? 'See all categories' : name + ': ' + money(cents)}
+              prefetch={false} href={remaining ? '/analytics' : '/transactions?' + new URLSearchParams({ category: name, type, period })}>{copy}</Link>
+              : <button key={name} type="button" aria-pressed={category === name} title={name + ': ' + money(cents)}
+                onClick={() => onCategory(category === name ? '' : name)}>{copy}</button>;
+          })}
+        </div>
+        {sorted.some(([, cents]) => cents < 0) && <p className="category-footnote">Shares use absolute category totals.</p>}
+      </div>}
+  </section>;
+}

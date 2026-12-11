@@ -1,43 +1,36 @@
-# Ledger
+# Ledger Expense Tracker
 
-A personal expense tracker built with React, Express, Node.js and MongoDB through Mongoose.
-
-## Project layout
-
-- `client/` contains the React and Vite app, with UI components, styles, API calls, and formatting utilities under `src/`.
-- `server/` contains the Express app, with database configuration, routes, controllers, Mongoose models, middleware, and storage and import services.
+Ledger is a personal finance dashboard built with React, Express, and MongoDB. It tracks income, expenses, and transfers in Indian rupees. A private hosted demo uses the same React UI with a separate fictional dataset.
 
 ## Run on Windows
 
-Configure `MONGODB_URI` and a random `JWT_SECRET` of at least 32 bytes in `server/.env`, then run these commands from the project root.
+Use Node.js 24 and a running MongoDB instance. From the project root, install dependencies and create the server configuration.
 
 ```powershell
 npm.cmd ci
+Copy-Item server/.env.example server/.env
+```
+
+In `server/.env`, set `MONGODB_URI` to your database URL, such as `mongodb://127.0.0.1:27017/ledger`. Set `JWT_SECRET` to a random secret of at least 32 bytes. You can generate one with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+
+```powershell
 npm.cmd run build
 npm.cmd start
 ```
 
-Open [Ledger](http://localhost:3001). For development, run `npm.cmd run server` and `npm.cmd run dev` in separate terminals and open [Vite](http://localhost:5173).
+Open [http://localhost:3001](http://localhost:3001) and register an account. For development with live reload, run `npm.cmd run server` and `npm.cmd run dev` in separate terminals, then open [http://localhost:5173](http://localhost:5173). On macOS and Linux, use `npm` and `cp` in place of `npm.cmd` and `Copy-Item`.
 
-## Accounts
+## How the app works
 
-Register to create a private ledger. Passwords are hashed with bcrypt, and JWT sessions use an HTTP-only cookie. Use HTTPS when running with `NODE_ENV=production`.
+- **Overview** shows your journal’s closing balance, income, expenses, transfers, six- or twelve-month cash flow, category breakdown, and recent activity.
+- **Transactions** provides daily, monthly, yearly, and all-time views, along with text search, type and category filters, editing, and deletion. Yearly balances open into the selected month. Export CSV or use **Print / PDF** to save the selected report from the browser.
+- **Analytics** shows monthly or all-time income, expenses, and transfer categories. Select a category to inspect its transactions.
+- **Funds** tracks separate balances and activity for named funds. Record an entry in the journal or directly against a fund. Fund activity is excluded from journal totals. Transfers do not count as income or expenses.
 
-Records created before accounts were introduced stay unassigned until you link them to their owner. After registering the intended account, run this command once from the project root:
+The React client calls the original Express API in `server/`. The local backend uses bcrypt for passwords, HTTP-only JWT session cookies, and owner-scoped MongoDB records. Amounts are stored in integer paise. The original transaction and fund models and endpoints remain compatible with existing records. Use HTTPS when running with `NODE_ENV=production`.
 
-```powershell
-npm.cmd run claim-ledger -- owner@example.com
-```
+To attach legacy unowned MongoDB records to an account, register first, then run `npm.cmd run claim-ledger -- owner@example.com` with that account’s email.
 
-## Storage
+## Private hosted demo
 
-Ledger listens on the loopback interface and stores its transactions and funds in MongoDB.
-
-For a new setup, copy `server/.env.example` to `server/.env` and set `MONGODB_URI`. For a local MongoDB server, the value would look like this:
-
-```dotenv
-MONGODB_URI=mongodb://127.0.0.1:27017/ledger
-```
-
-Use the Journal to review daily or monthly activity and to open a month from the yearly balance table. Carry forward includes earlier income and expenses. Charts shows monthly or all-time category totals with transaction details. Funds lets you create named funds, assign income and expenses to each fund, review their balances and monthly cash flow, and inspect fund activity. Fund transactions appear in Funds. Journal balances, Charts, and Search use transactions recorded in the Journal. Search across all dates and export the current selection to CSV or use Print / PDF to save a report from your browser. Amounts use INR and are stored in paise.
-
+The hosted demo uses ChatGPT sign-in and stores each visitor’s demo records separately in Cloudflare D1. Sample records are created on first access, and edits persist there. The demo has no connection to your MongoDB database. The source for that deployment is in `site/`, with its database schema in `drizzle/`. Run `npm run build:site` to generate the deployable worker in `dist/server/`.

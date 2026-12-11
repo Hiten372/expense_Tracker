@@ -1,0 +1,39 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { useLedger } from '../layouts/LedgerLayout.jsx';
+import { CashFlow, CategoryBreakdown, Metric } from '../components/Insights.jsx';
+import { DateStepper, entryDate, PageHeading } from '../components/PageControls.jsx';
+import { TransactionTable } from '../components/TransactionTable.jsx';
+import { periodLabel, summarize } from '../utils/ledger.js';
+
+export function OverviewPage() {
+  const { date, setDate, journalEntries, addTransaction, listProps, loading = false } = useLedger();
+  const month = date.slice(0, 7);
+  const period = journalEntries.filter((entry) => entry.date.startsWith(month));
+  const before = summarize(journalEntries.filter((entry) => entry.date < month));
+  const totals = summarize(period);
+  const add = () => addTransaction(entryDate(date));
+  const monthLabel = periodLabel(date, 'Monthly');
+
+  return <>
+    <PageHeading title="Overview" subtitle="See where your money goes and how much you have left." onAdd={loading ? undefined : add}>
+      <DateStepper date={date} onChange={setDate} />
+    </PageHeading>
+    <div className="metrics-grid overview-metrics">
+      <Metric label="Closing balance" cents={before.income - before.expense + totals.income - totals.expense} type="balance"
+        description={'Through ' + monthLabel} loading={loading} />
+      <Metric label="Income" cents={totals.income} type="income" description="Money in this month" loading={loading} />
+      <Metric label="Expenses" cents={totals.expense} type="expense" description="Money out this month" loading={loading} />
+      <Metric label="Transfers" cents={totals.transfer} type="transfer" description="Moved this month" loading={loading} />
+    </div>
+    <div className="charts-grid">
+      <CashFlow entries={journalEntries} date={date} onMonth={setDate} loading={loading} />
+      <CategoryBreakdown entries={period} period={month} dashboard loading={loading} />
+    </div>
+    <TransactionTable entries={period} title="Recent transactions" subtitle={'Journal activity for ' + monthLabel}
+      actions={<Link className="button" prefetch={false} href={'/transactions?period=' + month}>View transactions</Link>}
+      preview={5} loading={loading} onAdd={add} {...listProps} />
+  </>;
+}

@@ -12,3 +12,5 @@
   }
   return payload;
 }
+
+export const demoMode = process.env.NEXT_PUBLIC_LEDGER_DEMO === '1';

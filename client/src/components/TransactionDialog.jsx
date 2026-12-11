@@ -32,6 +32,12 @@ export function TransactionDialog({ transaction, defaultDate, entries, funds = [
   }
   async function submit(event) {
     event.preventDefault();
+    if (saving) return;
+    const cents = Math.round(Number(fields.amount) * 100);
+    if (!Number.isSafeInteger(cents) || cents === 0 || Math.abs(cents) > 100000000000) {
+      setError('Enter a nonzero amount up to ₹100 crore.');
+      return;
+    }
     const name = fields.category.trim();
     if (!name) {
       setError('Enter a category name.');
@@ -44,7 +50,7 @@ export function TransactionDialog({ transaction, defaultDate, entries, funds = [
       const result = await api('/transactions' + (transaction ? '/' + encodeURIComponent(transaction.id) : ''), {
         method: transaction ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...fields, category, cents: Math.round(Number(fields.amount) * 100) }),
+        body: JSON.stringify({ ...fields, category, cents }),
       });
       onSaved(result);
     } catch (failure) {
@@ -52,17 +58,17 @@ export function TransactionDialog({ transaction, defaultDate, entries, funds = [
       setSaving(false);
     }
   }
-  return <dialog ref={(element) => { if (element && !element.open) element.showModal(); }} onCancel={(event) => { event.preventDefault(); if (!saving) onClose(); }}>
+  return <dialog aria-labelledby="transaction-dialog-title" ref={(element) => { if (element && !element.open) element.showModal(); }} onCancel={(event) => { event.preventDefault(); if (!saving) onClose(); }}>
     <form onSubmit={submit}>
-      <div className="dialog-heading"><h2>{transaction ? 'Edit transaction' : 'Add transaction'}</h2>
+      <div className="dialog-heading"><h2 id="transaction-dialog-title">{transaction ? 'Edit transaction' : 'Add transaction'}</h2>
         <button className="icon-button" type="button" aria-label="Close" disabled={saving} onClick={onClose}><X size={20}/></button></div>
       <div className="form-grid">
-        <div className="segmented full" aria-label="Transaction type">
+        <div className="segmented full" role="group" aria-label="Transaction type">
           {Object.entries(types).map(([key, label]) => <button key={key} type="button" aria-pressed={fields.type === key}
             onClick={() => selectType(key)}>{label}</button>)}
         </div>
         <label>Date<input name="date" type="date" min="2000-01-01" max="2099-12-31" value={fields.date} onChange={change} required/></label>
-        <label>Amount (₹)<input name="amount" type="number" step="0.01" placeholder="0.00" value={fields.amount} onChange={change} required/></label>
+        <label>Amount (₹)<input name="amount" type="number" step="0.01" placeholder="0.00" inputMode="decimal" autoFocus value={fields.amount} onChange={change} required/></label>
         <label>Category<select value={creatingCategory ? 'new' : fields.category ? 'saved:' + fields.category : ''} onChange={selectCategory} required>
           <option value="" disabled>Choose a category</option>
           <option value="new">+ New category</option>
@@ -75,7 +81,7 @@ export function TransactionDialog({ transaction, defaultDate, entries, funds = [
         </select></label>}
         <label className="full">Description<input name="description" placeholder="Optional note" maxLength={150} value={fields.description} onChange={change}/></label>
       </div>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
       <div className="dialog-actions"><button className="button" type="button" disabled={saving} onClick={onClose}>Cancel</button>
         <button className="button primary" disabled={saving}>{saving ? 'Saving…' : 'Save transaction'}</button></div>
     </form>

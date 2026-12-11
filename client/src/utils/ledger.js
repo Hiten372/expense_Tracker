@@ -1,5 +1,7 @@
 export const months = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, i, 1))));
-export const money = (cents) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: cents % 100 ? 2 : 0, minimumFractionDigits: 0 }).format(cents / 100);
+const wholeRupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const rupeesWithPaise = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+export const money = (cents) => (cents % 100 ? rupeesWithPaise : wholeRupees).format(cents / 100);
 export const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date());
 export const dateText = (date) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
 export const types = { income: 'Income', expense: 'Expense', transfer: 'Transfer' };
