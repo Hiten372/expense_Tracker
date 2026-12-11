@@ -6,6 +6,10 @@ import { fundRoutes } from "./routes/fundRoutes.js";
 
 export function createApp(store, session) {
   const app = express();
+  app.get("/", (_req, res) => {
+    res.type("text/plain").send("Ledger API is running.");
+  });
+
   app.use('/api', (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
