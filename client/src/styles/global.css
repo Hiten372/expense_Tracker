@@ -154,6 +154,8 @@ select { color: #344764; appearance: none; background: #fff url("data:image/svg+
 .category-legend a:hover, .category-legend button:hover, .category-legend button[aria-pressed="true"] { background: #edf2ff; color: #274ab2; }
 .category-legend span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .category-legend strong { color: #334461; }
+.category-totals { display: grid; justify-items: end; flex: 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.category-totals small { color: var(--muted); font-weight: 500; }
 .category-footnote { flex: 1 0 100%; font-size: .74rem; color: var(--muted); }
 .transaction-panel .panel-heading { padding-bottom: 14px; }
 .table-wrap { min-width: 0; overflow-x: auto; }

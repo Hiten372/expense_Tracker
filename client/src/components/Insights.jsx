@@ -6,6 +6,7 @@ import { EmptyState } from './TransactionTable.jsx';
 
 const metricIcons = { balance: Wallet, income: ArrowDownLeft, expense: ArrowUpRight, transfer: ArrowLeftRight, opening: CircleDollarSign };
 const palette = ['#355bdd', '#39a995', '#f2a35e', '#9b7fea', '#79a9f7', '#aebad3'];
+const categoryPercent = new Intl.NumberFormat('en-IN', { style: 'percent', maximumFractionDigits: 2 });
 
 export function Metric({ label, cents, type, description, loading }) {
   const Icon = metricIcons[type];
@@ -118,7 +119,13 @@ export function CategoryBreakdown({ entries, type = 'expense', loading, onCatego
           {(dashboard ? chartGroups : sorted).map(([name, cents], index) => {
             const remaining = dashboard && sorted.length > 5 && index === 4;
             const color = palette[dashboard ? index : Math.min(index, 4)];
-            const copy = <><i style={{ background: color }} /><span>{name}</span><strong>{magnitude ? Math.round(Math.abs(cents) / magnitude * 100) : 0}%</strong></>;
+            const share = magnitude ? Math.abs(cents) / magnitude : 0;
+            const percentage = share > 0 && share < 0.0001 ? '<0.01%' : categoryPercent.format(share);
+            const copy = <><i style={{ background: color }} /><span>{name}</span>
+              {dashboard ? <strong>{Math.round(share * 100)}%</strong> : <strong className="category-totals">
+                {money(cents)}<small>{percentage}</small>
+              </strong>}
+            </>;
             return dashboard ? <Link key={index} title={remaining ? 'See all categories' : name + ': ' + money(cents)}
               prefetch={false} href={remaining ? '/analytics' : '/transactions?' + new URLSearchParams({ category: name, type, period })}>{copy}</Link>
               : <button key={name} type="button" aria-pressed={category === name} title={name + ': ' + money(cents)}
