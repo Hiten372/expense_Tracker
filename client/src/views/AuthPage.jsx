@@ -2,10 +2,12 @@
 
 import React, { useState } from 'react';
 import { Eye, EyeOff, Wallet } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../services/auth.jsx';
 
 export function AuthPage({ register = false, destination }) {
+  const router = useRouter();
   const { authenticate } = useAuth();
   const alternate = (register ? '/login' : '/register') + '?' + new URLSearchParams({ next: destination });
   const [showPassword, setShowPassword] = useState(false);
@@ -27,7 +29,7 @@ export function AuthPage({ register = false, destination }) {
     setError('');
     try {
       await authenticate(register ? 'register' : 'login', values);
-      window.location.replace(destination);
+      router.replace(destination);
     } catch (failure) {
       setError(failure.message);
       setPending(false);

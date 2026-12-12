@@ -5,12 +5,18 @@ import { api } from './api.js';
 
 const AuthContext = createContext(null);
 
+function expire() {
+  const next = window.location.pathname + window.location.search;
+  window.location.replace('/login?' + new URLSearchParams({ next }));
+}
+
+export function LoginRedirect() {
+  useEffect(expire, []);
+  return <main className="session-state">Redirecting to sign in...</main>;
+}
+
 export function AuthProvider({ children }) {
   useEffect(() => {
-    function expire() {
-      const next = window.location.pathname + window.location.search;
-      window.location.replace('/login?' + new URLSearchParams({ next }));
-    }
     window.addEventListener('ledger:session-expired', expire);
     return () => window.removeEventListener('ledger:session-expired', expire);
   }, []);

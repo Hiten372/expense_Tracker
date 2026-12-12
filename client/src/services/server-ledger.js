@@ -1,6 +1,5 @@
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import { demoMode } from './api.js';
 
 const apiOrigin = process.env.LEDGER_API_ORIGIN || 'http://127.0.0.1:3001';
@@ -27,18 +26,16 @@ export const getSession = cache(async () => {
   return { user, cookie };
 });
 
-export async function requireSession(path, searchParams) {
-  const session = await getSession();
-  if (session) return;
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(await searchParams ?? {})) {
-    for (const item of Array.isArray(value) ? value : [value]) params.append(key, item);
-  }
-  const query = params.toString();
-  redirect('/login?' + new URLSearchParams({ next: path + (query ? '?' + query : '') }));
+export async function loadDashboard() {
+  const jar = await cookies();
+  if (!demoMode && !jar.has('ledger_session')) return null;
+
+  // Both data endpoints independently authorize the session cookie.
+  const [session, ledger] = await Promise.all([getSession(), getLedger(jar.toString())]);
+  return session && ledger ? { user: session.user, ledger } : null;
 }
 
-export async function getLedger(cookie) {
+async function getLedger(cookie) {
   const [transactions, accounts] = await Promise.all([
     request('/transactions', cookie),
     request('/funds', cookie),

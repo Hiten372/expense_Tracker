@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, Check, ChevronRight, LayoutGrid, LogOut, ReceiptText, Search, ShieldCheck, Wallet, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -26,6 +26,7 @@ const links = [
 export function LedgerLayout({ children, user, ledger, initialDate }) {
   const { logout } = useAuth();
   const pathname = usePathname();
+  const previousPath = useRef(pathname);
   const [date, setDate] = useState(initialDate);
   const [entries, setEntries] = useState(ledger.entries);
   const [funds, setFunds] = useState(ledger.funds);
@@ -37,6 +38,21 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
   const activePage = pathname === '/search' ? 'Transactions' : links.find(({ to }) => to === pathname)?.label;
   const displayName = demoMode ? 'Demo workspace' : user.email;
   const initials = demoMode ? 'LW' : user.email.slice(0, 2).toUpperCase();
+
+  useEffect(() => {
+    if (demoMode || previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    const controller = new AbortController();
+    const { signal } = controller;
+    api('/auth/me', { signal, cache: 'no-store' }).then(({ user: current }) => {
+      if (!signal.aborted && current.id !== user.id) window.location.reload();
+    }).catch((error) => {
+      if (signal.aborted) return;
+      if (error.status === 401) window.dispatchEvent(new Event('ledger:session-expired'));
+      else setNotice({ error: true, text: 'Could not verify your session. Please refresh.' });
+    });
+    return () => controller.abort();
+  }, [pathname, user.id]);
 
   useEffect(() => {
     if (!notice || notice.error) return;
@@ -92,10 +108,10 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
   return <div className="app-shell">
     <a className="skip-link" href="#ledger-main">Skip to content</a>
     <aside className="sidebar">
-      <Link href="/" prefetch={false} className="brand"><span className="brand-icon"><Wallet size={21} /></span><span>Ledger</span></Link>
+      <Link href="/" prefetch className="brand"><span className="brand-icon"><Wallet size={21} /></span><span>Ledger</span></Link>
       <div className="sidebar-label">Workspace</div>
       <nav className="main-nav" aria-label="Main navigation">
-        {links.map(({ to, label, icon: Icon }) => <Link key={to} href={to} prefetch={false}
+        {links.map(({ to, label, icon: Icon }) => <Link key={to} href={to} prefetch
           aria-current={activePage === label ? 'page' : undefined}
           className={'nav-link' + (activePage === label ? ' current' : '')}>
           <Icon size={19} aria-hidden="true" /><span>{label}</span>
@@ -116,7 +132,7 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
         <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={15} /><strong>{activePage}</strong></div>
         <div className="top-actions">
           {demoMode && <span className="demo-badge"><span /> Demo mode</span>}
-          <Link className="icon-button search-link" aria-label="Search transactions" title="Search transactions" href="/transactions?search=1" prefetch={false}><Search size={19} /></Link>
+          <Link className="icon-button search-link" aria-label="Search transactions" title="Search transactions" href="/transactions?search=1" prefetch><Search size={19} /></Link>
           {!demoMode && <button className="icon-button mobile-signout" aria-label="Sign out" disabled={signingOut} onClick={signOut}><LogOut size={19} /></button>}
         </div>
       </header>

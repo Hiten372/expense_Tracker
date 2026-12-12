@@ -33,7 +33,7 @@ export function OverviewPage() {
       <CategoryBreakdown entries={period} period={month} dashboard loading={loading} />
     </div>
     <TransactionTable entries={period} title="Recent transactions" subtitle={'Journal activity for ' + monthLabel}
-      actions={<Link className="button" prefetch={false} href={'/transactions?period=' + month}>View transactions</Link>}
+      actions={<Link className="button" prefetch href={'/transactions?period=' + month}>View transactions</Link>}
       preview={5} loading={loading} onAdd={add} {...listProps} />
   </>;
 }
