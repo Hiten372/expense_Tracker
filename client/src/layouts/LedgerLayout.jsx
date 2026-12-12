@@ -145,7 +145,7 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
       {!notice.error && <Check size={19} />}{notice.text}
       <button className="icon-button" aria-label="Dismiss message" onClick={() => setNotice(null)}><X size={17} /></button>
     </div>}
-    {editing && <TransactionDialog transaction={editing.item} defaultDate={editing.defaultDate} entries={entries} funds={funds}
+    {editing && <TransactionDialog userId={user.id} transaction={editing.item} defaultDate={editing.defaultDate} entries={entries} funds={funds}
       defaultFundId={editing.fundId} onClose={() => setEditing(null)} onSaved={saved} />}
     {deleting && <dialog aria-labelledby="delete-title" ref={(node) => { if (node && !node.open) node.showModal(); }}
       onCancel={(event) => { event.preventDefault(); if (!busy) setDeleting(null); }}>

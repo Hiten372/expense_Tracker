@@ -3,7 +3,15 @@ import { X } from 'lucide-react';
 import { api } from '../services/api.js';
 import { categoryNames, types } from '../utils/ledger.js';
 
-export function TransactionDialog({ transaction, defaultDate, entries, funds = [], defaultFundId, onClose, onSaved }) {
+export function TransactionDialog({ userId, transaction, defaultDate, entries, funds = [], defaultFundId, onClose, onSaved }) {
+  const storageKey = 'ledger.hiddenCategories.' + userId;
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(storageKey)) || {};
+    } catch {
+      return {};
+    }
+  });
   const [fields, setFields] = useState(transaction ? { ...transaction, amount: String(transaction.cents / 100) } : {
     date: defaultDate, fundId: defaultFundId || '',
     type: 'expense', category: '', amount: '', description: '',
@@ -11,11 +19,30 @@ export function TransactionDialog({ transaction, defaultDate, entries, funds = [
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const removed = hidden[fields.type] || [];
   const categories = [...new Set([
     ...categoryNames[fields.type],
     ...entries.filter((item) => item.type === fields.type).map((item) => item.category),
-    ...(!creatingCategory && fields.category ? [fields.category] : []),
+    ...(transaction?.type === fields.type ? [transaction.category] : []),
+    ...removed,
   ])];
+  function toggleCategory(name) {
+    const restoring = removed.includes(name);
+    const next = { ...hidden, [fields.type]: restoring
+      ? removed.filter((item) => item !== name)
+      : [...removed, name] };
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      setError('Unable to save category preferences in this browser.');
+      return;
+    }
+    setHidden(next);
+    if (!restoring && !creatingCategory && fields.category === name) {
+      setFields({ ...fields, category: '' });
+    }
+    setError('');
+  }
   function change(event) {
     const { name, value } = event.target;
     setFields({ ...fields, [name]: value });
@@ -72,13 +99,25 @@ export function TransactionDialog({ transaction, defaultDate, entries, funds = [
         <label>Category<select value={creatingCategory ? 'new' : fields.category ? 'saved:' + fields.category : ''} onChange={selectCategory} required>
           <option value="" disabled>Choose a category</option>
           <option value="new">+ New category</option>
-          {categories.map((name) => <option key={name} value={'saved:' + name}>{name}</option>)}
+          {categories.filter((name) => !removed.includes(name) || (!creatingCategory && fields.category === name))
+            .map((name) => <option key={name} value={'saved:' + name}>{name}</option>)}
         </select></label>
         {creatingCategory && <label>New category name<input name="category" placeholder="e.g. Pet care" maxLength={80} value={fields.category} onChange={change} required/></label>}
         {funds.length > 0 && <label>Record in<select name="fundId" value={fields.fundId || ''} onChange={change}>
           <option value="">Journal</option>
           {funds.map((fund) => <option key={fund.id} value={fund.id}>{fund.name}</option>)}
         </select></label>}
+        <details className="full category-settings">
+          <summary>Manage categories</summary>
+          <p>Changes apply immediately in this browser. Past transactions stay unchanged.</p>
+          <ul>{categories.map((name) => <li key={name}>
+            <span>{name}</span>
+            <button type="button" className="text-button" disabled={saving} onClick={() => toggleCategory(name)}
+              aria-label={(removed.includes(name) ? 'Restore ' : 'Remove ') + name}>
+              {removed.includes(name) ? 'Restore' : 'Remove'}
+            </button>
+          </li>)}</ul>
+        </details>
         <label className="full">Description<input name="description" placeholder="Optional note" maxLength={150} value={fields.description} onChange={change}/></label>
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}

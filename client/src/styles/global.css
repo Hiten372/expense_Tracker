@@ -223,6 +223,10 @@ dialog form, .delete-dialog { padding: 19px; }
 .form-grid label, .auth-card label { display: grid; gap: 5px; align-content: start; min-width: 0; font-size: .88rem; font-weight: 650; }
 .form-grid input, .form-grid select, .auth-card input { min-width: 0; width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #d8e1ef; border-radius: 8px; color: var(--ink); font-size: 1rem; font-weight: 450; }
 .form-grid select { padding-right: 28px; }
+.category-settings { min-width: 0; font-size: .88rem; }
+.category-settings summary { cursor: pointer; color: var(--blue); font-weight: 650; }
+.category-settings ul { margin: 0; padding: 0; max-height: 180px; overflow: auto; }
+.category-settings li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; overflow-wrap: anywhere; }
 .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 17px; }
 .form-error { padding: 8px 10px; margin-top: 10px; color: #9b2c46; background: #fff0f3; border-radius: 8px; font-size: .88rem; }
 .delete-dialog p { color: var(--muted); margin-top: 8px; overflow-wrap: anywhere; font-size: .92rem; }
