@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { api } from '../services/api.js';
 import { categoryNames, types } from '../utils/ledger.js';
 
-export function TransactionDialog({ userId, transaction, defaultDate, entries, funds = [], defaultFundId, onClose, onSaved }) {
+export function TransactionDialog({ userId, transaction, draft, initialError = '', defaultDate, entries, funds = [], defaultFundId, onClose, onCreate, onSaved }) {
   const storageKey = 'ledger.hiddenCategories.' + userId;
   const [hidden, setHidden] = useState(() => {
     try {
@@ -12,17 +12,18 @@ export function TransactionDialog({ userId, transaction, defaultDate, entries, f
       return {};
     }
   });
-  const [fields, setFields] = useState(transaction ? { ...transaction, amount: String(transaction.cents / 100) } : {
+  const [fields, setFields] = useState(transaction ? { ...transaction, amount: String(transaction.cents / 100) } : draft || {
     date: defaultDate, fundId: defaultFundId || '',
     type: 'expense', category: '', amount: '', description: '',
   });
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initialError);
   const removed = hidden[fields.type] || [];
   const categories = [...new Set([
     ...categoryNames[fields.type],
     ...entries.filter((item) => item.type === fields.type).map((item) => item.category),
+    ...(draft?.type === fields.type ? [draft.category] : []),
     ...(transaction?.type === fields.type ? [transaction.category] : []),
     ...removed,
   ])];
@@ -73,11 +74,16 @@ export function TransactionDialog({ userId, transaction, defaultDate, entries, f
     const category = categories.find((item) => item.toLowerCase() === name.toLowerCase()) || name;
     setSaving(true);
     setError('');
+    const values = { ...fields, category, cents };
+    if (!transaction) {
+      onCreate(values);
+      return;
+    }
     try {
-      const result = await api('/transactions' + (transaction ? '/' + encodeURIComponent(transaction.id) : ''), {
-        method: transaction ? 'PUT' : 'POST',
+      const result = await api('/transactions/' + encodeURIComponent(transaction.id), {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...fields, category, cents }),
+        body: JSON.stringify(values),
       });
       onSaved(result);
     } catch (failure) {

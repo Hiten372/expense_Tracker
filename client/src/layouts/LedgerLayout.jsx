@@ -2,14 +2,13 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, Check, ChevronRight, LayoutGrid, LogOut, ReceiptText, Search, ShieldCheck, Wallet, X } from 'lucide-react';
-import dynamic from 'next/dynamic';
+import { TransactionDialog } from '../components/TransactionDialog.jsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../services/auth.jsx';
 import { api, demoMode } from '../services/api.js';
 import { dateText, money, today } from '../utils/ledger.js';
 
-const TransactionDialog = dynamic(() => import('../components/TransactionDialog.jsx').then((module) => module.TransactionDialog));
 const LedgerContext = createContext(null);
 
 export function useLedger() {
@@ -31,6 +30,9 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
   const [entries, setEntries] = useState(ledger.entries);
   const [funds, setFunds] = useState(ledger.funds);
   const [editing, setEditing] = useState(null);
+  const [failedAdds, setFailedAdds] = useState([]);
+  const nextId = useRef(0);
+  const dialog = editing || failedAdds[0];
   const [deleting, setDeleting] = useState(null);
   const [busy, setBusy] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -60,10 +62,36 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
     return () => clearTimeout(timeout);
   }, [notice]);
 
+  function closeDialog() {
+    if (editing) setEditing(null);
+    else setFailedAdds((queue) => queue.slice(1));
+  }
+  async function createTransaction(draft) {
+    const id = 'pending-' + nextId.current++;
+    const pending = { ...draft, id, pending: true, description: draft.description.trim() || draft.category };
+    setEntries((items) => [...items, pending]);
+    setDate(draft.date);
+    setNotice(null);
+    closeDialog();
+    try {
+      const item = await api('/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(draft),
+        keepalive: true,
+      });
+      if (!item?.id) throw new Error('Save unconfirmed. Check the ledger before retrying.');
+      setEntries((items) => items.map((entry) => entry.id === id ? item : entry));
+      setNotice({ text: 'Transaction added.' });
+    } catch (error) {
+      setEntries((items) => items.filter((entry) => entry.id !== id));
+      setFailedAdds((queue) => [...queue, { id, draft, error: error.message }]);
+    }
+  }
   function saved(item) {
     setEntries((items) => [...items.filter((entry) => entry.id !== item.id), item]);
     setDate(item.date);
-    setNotice({ text: editing.item ? 'Transaction updated.' : 'Transaction added.' });
+    setNotice({ text: 'Transaction updated.' });
     setEditing(null);
   }
   async function remove() {
@@ -145,8 +173,9 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
       {!notice.error && <Check size={19} />}{notice.text}
       <button className="icon-button" aria-label="Dismiss message" onClick={() => setNotice(null)}><X size={17} /></button>
     </div>}
-    {editing && <TransactionDialog userId={user.id} transaction={editing.item} defaultDate={editing.defaultDate} entries={entries} funds={funds}
-      defaultFundId={editing.fundId} onClose={() => setEditing(null)} onSaved={saved} />}
+    {dialog && !deleting && <TransactionDialog key={dialog.id || 'editor'} userId={user.id} transaction={dialog.item}
+      draft={dialog.draft} initialError={dialog.error} defaultDate={dialog.defaultDate} entries={entries} funds={funds}
+      defaultFundId={dialog.fundId} onClose={closeDialog} onCreate={createTransaction} onSaved={saved} />}
     {deleting && <dialog aria-labelledby="delete-title" ref={(node) => { if (node && !node.open) node.showModal(); }}
       onCancel={(event) => { event.preventDefault(); if (!busy) setDeleting(null); }}>
       <div className="delete-dialog">

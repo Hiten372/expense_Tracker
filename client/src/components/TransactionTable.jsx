@@ -65,10 +65,10 @@ export function TransactionTable({ entries, title = 'Transactions', subtitle, ac
             <td className="date-cell">{dateText(item.date)}</td>
             <td className={'amount ' + (amount > 0 && sign ? 'positive' : '')}>{label}</td>
             {balances && <td className="balance-col">{firstOnDate && balances.has(item.date) ? money(balances.get(item.date)) : ''}</td>}
-            <td><div className="row-actions">
+            <td>{item.pending ? <small role="status">Saving…</small> : <div className="row-actions">
               <button className="icon-button" title="Edit transaction" aria-label={'Edit ' + item.description} onClick={() => onEdit(item)}><Pencil size={16} /></button>
               <button className="icon-button danger" title="Delete transaction" aria-label={'Delete ' + item.description} onClick={() => onDelete(item)}><Trash2 size={16} /></button>
-            </div></td>
+            </div>}</td>
           </tr>;
         })}</tbody>
       </table></div>}
