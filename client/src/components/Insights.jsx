@@ -81,8 +81,10 @@ export function CashFlow({
   title = "Cash flow",
   initialMonths = 6,
   acrossYears = false,
+  calendarYear = false,
 }) {
-  const [count, setCount] = useState(initialMonths);
+  const [rollingMonths, setCount] = useState(initialMonths);
+  const count = calendarYear ? 12 : rollingMonths;
   const selected = date.slice(0, 7);
   const years = [
     ...new Set(entries.map((entry) => entry.date.slice(0, 4))),
@@ -97,7 +99,7 @@ export function CashFlow({
       }))
     : Array.from({ length: count }, (_, index) => {
         const [year, month] = selected.split("-").map(Number);
-        const key = new Date(Date.UTC(year, month - count + index, 1))
+        const key = new Date(Date.UTC(year, calendarYear ? index : month - count + index, 1))
           .toISOString()
           .slice(0, 7);
         return {
@@ -148,7 +150,7 @@ export function CashFlow({
           <h2>{title}</h2>
           <p>Income and expenses over time</p>
         </div>
-        {!acrossYears && (
+        {!acrossYears && !calendarYear && (
           <select
             className="compact-select"
             aria-label="Cash flow range"

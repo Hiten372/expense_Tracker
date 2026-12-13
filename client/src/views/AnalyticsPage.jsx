@@ -5,7 +5,7 @@ import { useLedger } from '../layouts/LedgerLayout.jsx';
 import { CashFlow, CategoryBreakdown } from '../components/Insights.jsx';
 import { DateStepper, entryDate, PageHeading, ReportToolbar, SegmentedControl } from '../components/PageControls.jsx';
 import { TransactionTable } from '../components/TransactionTable.jsx';
-import { periodLabel, types } from '../utils/ledger.js';
+import { periodLabel, today, types } from '../utils/ledger.js';
 
 export function AnalyticsPage() {
   const { date, setDate, journalEntries, addTransaction, listProps, loading = false } = useLedger();
@@ -13,29 +13,41 @@ export function AnalyticsPage() {
   const [type, setType] = useState('expense');
   const [category, setCategory] = useState('');
   const allTime = range === 'All time';
-  const month = date.slice(0, 7);
-  const entries = allTime ? journalEntries : journalEntries.filter((item) => item.date.startsWith(month));
+  const yearly = range === 'Yearly';
+  const period = date.slice(0, yearly ? 4 : 7);
+  const currentYear = Number(today().slice(0, 4));
+  const years = yearly ? [...new Set([
+    currentYear, currentYear - 1, currentYear - 2, Number(period),
+    ...journalEntries.map((item) => Number(item.date.slice(0, 4))),
+  ])].sort((a, b) => b - a) : [];
+  const entries = allTime ? journalEntries : journalEntries.filter((item) => item.date.startsWith(period));
   const detail = entries.filter((item) => item.type === type && item.category === category);
-  const add = () => addTransaction(allTime ? undefined : entryDate(date));
+  const add = () => addTransaction(allTime ? undefined : entryDate(date, range));
 
   function jump(next) {
     setDate(next);
-    setRange('Monthly');
+    setRange(allTime ? 'Yearly' : 'Monthly');
     setCategory('');
   }
   return <>
     <PageHeading title="Analytics" subtitle="Compare income and expenses and see which categories drive your spending."
       onAdd={loading ? undefined : add} />
-    <ReportToolbar entries={category ? detail : entries} fileLabel={allTime ? 'all' : month} printLabel={allTime ? 'All time' : periodLabel(date, 'Monthly')}>
-      <SegmentedControl label="Analytics period" options={['Monthly', 'All time']} value={range}
+    <ReportToolbar entries={category ? detail : entries} fileLabel={allTime ? 'all' : period} printLabel={allTime ? 'All time' : periodLabel(date, range)}>
+      <SegmentedControl label="Analytics period" options={['Monthly', 'Yearly', 'All time']} value={range}
         onChange={(next) => { setRange(next); setCategory(''); }} />
-      {!allTime && <DateStepper date={date} onChange={jump} />}
+      {range === 'Monthly' && <DateStepper date={date} onChange={jump} />}
+      {yearly && <select aria-label="Analytics year" value={period} onChange={(event) => {
+        setDate(event.target.value + '-01-01');
+        setCategory('');
+      }}>
+        {years.map((year) => <option key={year} value={year}>{year}</option>)}
+      </select>}
       <select aria-label="Category breakdown type" value={type} onChange={(event) => { setType(event.target.value); setCategory(''); }}>
         {Object.entries(types).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select>
     </ReportToolbar>
     <div className="charts-grid">
-      <CashFlow entries={journalEntries} date={date} onMonth={jump} acrossYears={allTime} loading={loading} />
+      <CashFlow entries={yearly ? entries : journalEntries} date={date} onMonth={jump} acrossYears={allTime} calendarYear={yearly} loading={loading} />
       <CategoryBreakdown entries={entries} type={type} category={category} onCategory={setCategory} loading={loading} />
     </div>
     {category && <TransactionTable key={category} entries={detail} title={category} loading={loading} onAdd={add}
