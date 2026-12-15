@@ -1,9 +1,9 @@
 ﻿import { api } from './api.js';
 
-export async function loadInsights(period, entries, signal) {
+export async function loadInsights(period, entries, signal, guest = false) {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
   const monthly = period.length === 7;
-  if (monthly) {
+  if (monthly && !guest) {
     try {
       const data = await api('/insights?' + new URLSearchParams({ month: period, timeZone }), { signal, cache: 'no-store' });
       if (!Array.isArray(data?.insights)) throw new Error('Invalid insights response');

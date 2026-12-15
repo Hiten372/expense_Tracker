@@ -43,7 +43,7 @@ function Related({ item, entries, listProps, close }) {
   </div>;
 }
 
-export function SmartInsights({ period, entries, listProps }) {
+export function SmartInsights({ guest, period, entries, listProps }) {
   const label = period === 'all' ? 'All time' : period.length === 4 ? period : periodLabel(period + '-01', 'Monthly');
   const [result, setResult] = useState(null);
   const [revision, setRevision] = useState(0);
@@ -54,13 +54,13 @@ export function SmartInsights({ period, entries, listProps }) {
     if (entries.some((r) => r.pending)) return;
     const controller = new AbortController();
     const { signal } = controller;
-    loadInsights(period, entries, signal)
+    loadInsights(period, entries, signal, guest)
       .then((data) => {
         if (!signal.aborted) setResult({ ...data, entries, revision });
       })
       .catch(() => { if (!signal.aborted) setResult({ error: true, entries, revision }); });
     return () => controller.abort();
-  }, [period, entries, revision]);
+  }, [period, entries, revision, guest]);
 
   const loading = result?.entries !== entries || result?.revision !== revision;
   const items = result?.insights || [];

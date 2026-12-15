@@ -6,10 +6,12 @@ import { useLedger } from '../layouts/LedgerLayout.jsx';
 import { CashFlow, Metric } from '../components/Insights.jsx';
 import { DateStepper, entryDate, PageHeading } from '../components/PageControls.jsx';
 import { EmptyState, TransactionTable } from '../components/TransactionTable.jsx';
-import { api } from '../services/api.js';
+import { useAuth } from '../services/auth.jsx';
 import { money, periodLabel, summarize } from '../utils/ledger.js';
 
 function FundDialog({ onClose, onCreated }) {
+  const { guest, request: api } = useAuth();
+  const { funds } = useLedger();
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -17,6 +19,10 @@ function FundDialog({ onClose, onCreated }) {
   async function submit(event) {
     event.preventDefault();
     if (saving || !name.trim()) return;
+    if (guest && funds.some((fund) => fund.name.toLowerCase() === name.trim().toLowerCase())) {
+      setError("A fund with this name already exists.");
+      return;
+    }
     setSaving(true);
     setError('');
     try {

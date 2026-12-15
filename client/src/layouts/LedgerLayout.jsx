@@ -6,7 +6,7 @@ import { TransactionDialog } from '../components/TransactionDialog.jsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../services/auth.jsx';
-import { api, demoMode } from '../services/api.js';
+import { demoMode as hostedDemo } from '../services/api.js';
 import { dateText, money, today } from '../utils/ledger.js';
 
 const LedgerContext = createContext(null);
@@ -23,8 +23,11 @@ const links = [
 ];
 
 export function LedgerLayout({ children, user, ledger, initialDate }) {
-  const { logout } = useAuth();
-  const pathname = usePathname();
+  const { logout, guest, request: api } = useAuth();
+  const demoMode = guest || hostedDemo;
+  const base = guest ? "/demo" : "";
+  const pathname = usePathname().slice(base.length) || "/";
+  const [demoHidden, setDemoHidden] = useState({});
   const previousPath = useRef(pathname);
   const [date, setDate] = useState(initialDate);
   const [entries, setEntries] = useState(ledger.entries);
@@ -126,7 +129,7 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
   const journalEntries = useMemo(() => entries.filter((item) => !item.fundId), [entries]);
   const fundEntries = useMemo(() => entries.filter((item) => Boolean(item.fundId)), [entries]);
   const context = {
-    date, setDate, funds, createFund, addTransaction, journalEntries, fundEntries,
+    base, guest, date, setDate, funds, createFund, addTransaction, journalEntries, fundEntries,
     listProps: {
       onEdit: (item) => setEditing({ item, defaultDate: item.date, fundId: item.fundId || '' }),
       onDelete: setDeleting,
@@ -136,17 +139,17 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
   return <div className="app-shell">
     <a className="skip-link" href="#ledger-main">Skip to content</a>
     <aside className="sidebar">
-      <Link href="/" prefetch className="brand"><span className="brand-icon"><Wallet size={21} /></span><span>Ledger</span></Link>
+      <Link href={base || "/"} prefetch className="brand"><span className="brand-icon"><Wallet size={21} /></span><span>Ledger</span></Link>
       <div className="sidebar-label">Workspace</div>
       <nav className="main-nav" aria-label="Main navigation">
-        {links.map(({ to, label, icon: Icon }) => <Link key={to} href={to} prefetch
+        {links.map(({ to, label, icon: Icon }) => <Link key={to} href={base && to === "/" ? base : base + to} prefetch
           aria-current={activePage === label ? 'page' : undefined}
           className={'nav-link' + (activePage === label ? ' current' : '')}>
           <Icon size={19} aria-hidden="true" /><span>{label}</span>
         </Link>)}
       </nav>
       <div className="sidebar-bottom">
-        {demoMode && <div className="demo-note"><ShieldCheck size={18} /><div><strong>Private demo</strong><p>Uses fictional transactions</p></div></div>}
+        {demoMode && <div className="demo-note"><ShieldCheck size={18} /><div><strong>Private demo</strong><p>{guest ? "Sample data resets on refresh or exit." : "Uses fictional transactions"}</p></div></div>}
         <div className="profile">
           <span className="avatar" aria-hidden="true">{initials}</span>
           <div className="profile-text"><strong title={displayName}>{displayName}</strong><span>Personal ledger</span></div>
@@ -159,8 +162,9 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
       <header className="topbar">
         <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={15} /><strong>{activePage}</strong></div>
         <div className="top-actions">
+          {guest && <a href="/login" className="text-button exit-demo">Exit demo</a>}
           {demoMode && <span className="demo-badge"><span /> Demo mode</span>}
-          <Link className="icon-button search-link" aria-label="Search transactions" title="Search transactions" href="/transactions?search=1" prefetch><Search size={19} /></Link>
+          <Link className="icon-button search-link" aria-label="Search transactions" title="Search transactions" href={base + "/transactions?search=1"} prefetch><Search size={19} /></Link>
           {!demoMode && <button className="icon-button mobile-signout" aria-label="Sign out" disabled={signingOut} onClick={signOut}><LogOut size={19} /></button>}
         </div>
       </header>
@@ -173,7 +177,7 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
       {!notice.error && <Check size={19} />}{notice.text}
       <button className="icon-button" aria-label="Dismiss message" onClick={() => setNotice(null)}><X size={17} /></button>
     </div>}
-    {dialog && !deleting && <TransactionDialog key={dialog.id || 'editor'} userId={user.id} transaction={dialog.item}
+    {dialog && !deleting && <TransactionDialog demoHidden={demoHidden} setDemoHidden={setDemoHidden} key={dialog.id || 'editor'} userId={user.id} transaction={dialog.item}
       draft={dialog.draft} initialError={dialog.error} defaultDate={dialog.defaultDate} entries={entries} funds={funds}
       defaultFundId={dialog.fundId} onClose={closeDialog} onCreate={createTransaction} onSaved={saved} />}
     {deleting && <dialog aria-labelledby="delete-title" ref={(node) => { if (node && !node.open) node.showModal(); }}

@@ -267,6 +267,7 @@ export function CashFlow({
 }
 
 export function CategoryBreakdown({
+  base = "",
   entries,
   type = "expense",
   loading,
@@ -403,8 +404,8 @@ export function CategoryBreakdown({
                   prefetch
                   href={
                     remaining
-                      ? "/analytics"
-                      : "/transactions?" +
+                      ? base + "/analytics"
+                      : base + "/transactions?" +
                         new URLSearchParams({ category: name, type, period })
                   }
                 >

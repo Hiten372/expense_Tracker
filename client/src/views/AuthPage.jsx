@@ -1,20 +1,17 @@
 'use client';
-
 import React, { useState } from 'react';
 import { Eye, EyeOff, Wallet } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../services/auth.jsx';
 
 export function AuthPage({ register = false, destination }) {
-  const router = useRouter();
   const { authenticate } = useAuth();
   const alternate = (register ? '/login' : '/register') + '?' + new URLSearchParams({ next: destination });
   const [showPassword, setShowPassword] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [stage, setStage] = useState('idle');
+  const pending = stage !== 'idle';
   const [error, setError] = useState('');
   const title = register ? 'Create your account' : 'Sign in to Ledger';
-
 
   async function submit(event) {
     event.preventDefault();
@@ -25,20 +22,21 @@ export function AuthPage({ register = false, destination }) {
       setError('Use a password no longer than 72 UTF-8 bytes.');
       return;
     }
-    setPending(true);
+    setStage('authenticating');
     setError('');
     try {
       await authenticate(register ? 'register' : 'login', values);
-      router.replace(destination);
+      setStage('loading');
+      window.location.replace(destination);
     } catch (failure) {
       setError(failure.message);
-      setPending(false);
+      setStage('idle');
     }
   }
 
   return <main className="session-state">
     <section className="panel auth-card">
-      <span className="brand-icon"><Wallet size={23} aria-hidden="true" /></span>
+      <Link href="/" className="brand-icon" aria-label="Ledger home"><Wallet size={23} aria-hidden="true" /></Link>
       <h1>{title}</h1>
       <p>{register ? 'Create a private journal for your income, spending, and funds.' : 'Pick up where you left off in your personal ledger.'}</p>
       <form onSubmit={submit}>
@@ -54,10 +52,15 @@ export function AuthPage({ register = false, destination }) {
           {register && <p id="password-hint">Use at least 12 characters.</p>}
         </div>
         {error && <p role="alert" className="form-error">{error}</p>}
-        <button className="button primary" disabled={pending}>
-          {pending ? (register ? 'Creating account…' : 'Signing in…') : (register ? 'Create account' : 'Sign in')}
+        <button className="button primary" disabled={pending} aria-live="polite">
+          {stage === 'loading' ? 'Opening your ledger…' :
+            pending ? (register ? 'Creating account…' : 'Signing in…') : (register ? 'Create account' : 'Sign in')}
         </button>
       </form>
+      <div className="try-demo">
+        <Link href="/demo" className="button" prefetch={false}>Try demo</Link>
+        <p>Explore sample data without an account. Changes reset on refresh or exit.</p>
+      </div>
       <p>{register ? 'Already have an account?' : 'New to Ledger?'}{' '}
         <Link href={alternate} className="text-button">
           {register ? 'Sign in' : 'Create an account'}

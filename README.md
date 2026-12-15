@@ -59,3 +59,7 @@ Run npm test and npm run build at the repository root. For manual checks use a t
 | Empty and error states | Select an empty month. Block the insights request in developer tools, switch months, then unblock and retry. Other Analytics sections should stay usable. |
 
 Unusual purchases rank first, followed by spending increases of at least 20%, discretionary saving estimates, general observations and improvements. Suggestions use English category names and require at least 10% of expenses. Outliers require five previous purchases, at least twice the median and more than three scaled median absolute deviations above it.
+
+## Try Ledger without an account
+
+Choose **Try demo** on the sign-in or registration page, or visit /demo. The demo uses six months of fictional journal and fund activity. You can edit sample transactions, create funds and explore Analytics. Changes stay in memory while navigating the demo. Refresh or choose **Exit demo** to start over. Demo data never transfers into a real account.

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-import { api } from '../services/api.js';
+import { useAuth } from '../services/auth.jsx';
 import { categoryNames, types } from '../utils/ledger.js';
 
-export function TransactionDialog({ userId, transaction, draft, initialError = '', defaultDate, entries, funds = [], defaultFundId, onClose, onCreate, onSaved }) {
+export function TransactionDialog({ demoHidden, setDemoHidden, userId, transaction, draft, initialError = '', defaultDate, entries, funds = [], defaultFundId, onClose, onCreate, onSaved }) {
+  const { guest, request: api } = useAuth();
   const storageKey = 'ledger.hiddenCategories.' + userId;
   const [hidden, setHidden] = useState(() => {
+    if (guest) return demoHidden;
     try {
       return JSON.parse(localStorage.getItem(storageKey)) || {};
     } catch {
@@ -33,7 +35,8 @@ export function TransactionDialog({ userId, transaction, draft, initialError = '
       ? removed.filter((item) => item !== name)
       : [...removed, name] };
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      if (guest) setDemoHidden(next);
+      else localStorage.setItem(storageKey, JSON.stringify(next));
     } catch {
       setError('Unable to save category preferences in this browser.');
       return;

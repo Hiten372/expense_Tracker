@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect } from 'react';
+import { demoRequest } from './demo.js';
 import { api } from './api.js';
 
 const AuthContext = createContext(null);
@@ -15,7 +16,7 @@ export function LoginRedirect() {
   return <main className="session-state">Redirecting to sign in...</main>;
 }
 
-export function AuthProvider({ children }) {
+export function AuthProvider({ children, guest = false }) {
   useEffect(() => {
     window.addEventListener('ledger:session-expired', expire);
     return () => window.removeEventListener('ledger:session-expired', expire);
@@ -34,7 +35,7 @@ export function AuthProvider({ children }) {
     window.location.replace('/login');
   }
 
-  return <AuthContext.Provider value={{ authenticate, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ authenticate, logout, guest, request: guest ? demoRequest : api }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

@@ -9,7 +9,7 @@ import { TransactionTable } from '../components/TransactionTable.jsx';
 import { periodLabel, today, types } from '../utils/ledger.js';
 
 export function AnalyticsPage() {
-  const { date, setDate, journalEntries, addTransaction, listProps, loading = false } = useLedger();
+  const { guest, date, setDate, journalEntries, addTransaction, listProps, loading = false } = useLedger();
   const [range, setRange] = useState('Monthly');
   const [type, setType] = useState('expense');
   const [category, setCategory] = useState('');
@@ -51,7 +51,7 @@ export function AnalyticsPage() {
       <CashFlow entries={yearly ? entries : journalEntries} date={date} onMonth={jump} acrossYears={allTime} calendarYear={yearly} loading={loading} />
       <CategoryBreakdown entries={entries} type={type} category={category} onCategory={setCategory} loading={loading} />
     </div>
-    <SmartInsights key={range + period} period={allTime ? "all" : period} entries={journalEntries} listProps={listProps} />
+    <SmartInsights guest={guest} key={range + period} period={allTime ? "all" : period} entries={journalEntries} listProps={listProps} />
     {category && <TransactionTable key={category} entries={detail} title={category} loading={loading} onAdd={add}
       actions={<button className="button" onClick={() => setCategory('')}>All categories</button>} {...listProps} />}
   </>;

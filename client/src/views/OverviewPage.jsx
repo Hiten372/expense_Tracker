@@ -9,7 +9,7 @@ import { TransactionTable } from '../components/TransactionTable.jsx';
 import { periodLabel, summarize } from '../utils/ledger.js';
 
 export function OverviewPage() {
-  const { date, setDate, journalEntries, addTransaction, listProps, loading = false } = useLedger();
+  const { base, date, setDate, journalEntries, addTransaction, listProps, loading = false } = useLedger();
   const month = date.slice(0, 7);
   const period = journalEntries.filter((entry) => entry.date.startsWith(month));
   const before = summarize(journalEntries.filter((entry) => entry.date < month));
@@ -30,10 +30,10 @@ export function OverviewPage() {
     </div>
     <div className="charts-grid">
       <CashFlow entries={journalEntries} date={date} onMonth={setDate} loading={loading} />
-      <CategoryBreakdown entries={period} period={month} dashboard loading={loading} />
+      <CategoryBreakdown base={base} entries={period} period={month} dashboard loading={loading} />
     </div>
     <TransactionTable entries={period} title="Recent transactions" subtitle={'Journal activity for ' + monthLabel}
-      actions={<Link className="button" prefetch href={'/transactions?period=' + month}>View transactions</Link>}
+      actions={<Link className="button" prefetch href={base + '/transactions?period=' + month}>View transactions</Link>}
       preview={5} loading={loading} onAdd={add} {...listProps} />
   </>;
 }

@@ -446,3 +446,14 @@ dialog form, .delete-dialog { padding: 19px; }
     display: none;
   }
 }
+
+.try-demo { padding: 14px 0 8px; border-top: 1px solid var(--line); text-align: center; }
+.try-demo .button { width: 100%; color: var(--blue); background: #f3f6ff; border-color: #d9e3ff; }
+.try-demo .button:hover { background: #e7edff; }
+.try-demo p { font-size: .81rem; }
+.exit-demo { white-space: nowrap; font-size: .85rem; }
+@media (max-width: 440px) {
+  .topbar:has(.exit-demo) .breadcrumbs { display: none; }
+  .topbar:has(.exit-demo) .top-actions { width: 100%; }
+  .exit-demo { margin-right: auto; }
+}
