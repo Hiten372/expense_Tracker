@@ -1,4 +1,5 @@
 import express from "express";
+import { insightRoutes } from './routes/insightRoutes.js';
 import { errorHandler } from "./middleware/errorHandler.js";
 import { transactionRoutes } from "./routes/transactionRoutes.js";
 import { authRoutes } from './routes/authRoutes.js';
@@ -15,6 +16,7 @@ export function createApp(store, session) {
     next();
   });
   app.use('/api/auth', authRoutes(store, session));
+  app.use('/api/insights', session.require, insightRoutes(store));
   app.use("/api/transactions", session.require, transactionRoutes(store));
   app.use("/api/funds", session.require, fundRoutes(store));
 

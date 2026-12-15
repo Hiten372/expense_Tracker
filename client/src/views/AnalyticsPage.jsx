@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { SmartInsights } from '../components/SmartInsights.jsx';
 import { useLedger } from '../layouts/LedgerLayout.jsx';
 import { CashFlow, CategoryBreakdown } from '../components/Insights.jsx';
 import { DateStepper, entryDate, PageHeading, ReportToolbar, SegmentedControl } from '../components/PageControls.jsx';
@@ -50,6 +51,7 @@ export function AnalyticsPage() {
       <CashFlow entries={yearly ? entries : journalEntries} date={date} onMonth={jump} acrossYears={allTime} calendarYear={yearly} loading={loading} />
       <CategoryBreakdown entries={entries} type={type} category={category} onCategory={setCategory} loading={loading} />
     </div>
+    <SmartInsights key={range + period} period={allTime ? "all" : period} entries={journalEntries} listProps={listProps} />
     {category && <TransactionTable key={category} entries={detail} title={category} loading={loading} onAdd={add}
       actions={<button className="button" onClick={() => setCategory('')}>All categories</button>} {...listProps} />}
   </>;

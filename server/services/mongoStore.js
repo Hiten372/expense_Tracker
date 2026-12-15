@@ -26,6 +26,13 @@ export async function openMongoStore() {
   }
   return {
     mode: "MongoDB",
+    insightHistory(ownerId, from, through) {
+      return Transaction.aggregate([
+        { $match: { ownerId, date: { $gte: from, $lte: through },
+          fundId: { $in: [null, ''] }, type: { $in: ['income', 'expense'] } } },
+        { $project: { _id: 0, date: 1, type: 1, category: 1, cents: 1, description: 1 } },
+      ]);
+    },
     async createUser(email, passwordHash) {
       return clientRecord(
         (

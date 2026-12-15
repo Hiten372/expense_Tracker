@@ -6,6 +6,7 @@
     "server"
   ],
   "scripts": {
+    "test": "node --test server/test/*.test.js",
     "dev": "npm run dev -w client",
     "server": "npm start -w server",
     "start": "npm start -w client",
