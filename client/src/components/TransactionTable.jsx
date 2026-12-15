@@ -63,7 +63,7 @@ export function TransactionTable({ entries, title = 'Transactions', subtitle, ac
                 {firstOnDate && balances?.has(item.date) && <small className="mobile-details">Day balance {money(balances.get(item.date))}</small>}</div></div></td>
             <td className="category-cell"><span className="category-chip">{item.category}</span></td>
             <td className="date-cell">{dateText(item.date)}</td>
-            <td className={'amount ' + (amount > 0 && sign ? 'positive' : '')}>{label}</td>
+            <td className={'amount ' + item.type}>{label}</td>
             {balances && <td className="balance-col">{firstOnDate && balances.has(item.date) ? money(balances.get(item.date)) : ''}</td>}
             <td>{item.pending ? <small role="status">Saving…</small> : <div className="row-actions">
               <button className="icon-button" title="Edit transaction" aria-label={'Edit ' + item.description} onClick={() => onEdit(item)}><Pencil size={16} /></button>

@@ -126,8 +126,12 @@ select { color: #344764; appearance: none; background: #fff url("data:image/svg+
 .chart-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 16px; padding: 14px 19px 0; min-height: 40px; color: var(--muted); font-size: .8rem; }
 .chart-legend > span, .category-legend a, .category-legend button { display: flex; align-items: center; gap: 7px; }
 .chart-legend i, .category-legend i { display: inline-block; flex: 0 0 auto; width: 9px; height: 9px; border-radius: 3px; }
-.chart-legend .income, .chart-bar.income { background: #355bdd; }
-.chart-legend .expense, .chart-bar.expense { background: #a6bafc; }
+.chart-legend .income, .chart-bar.income,
+.bar-pair i:first-child, .chart-panel .legend span:first-child i,
+.flow-track span:first-child { background: var(--green); }
+.chart-legend .expense, .chart-bar.expense,
+.bar-pair i:last-child, .chart-panel .legend span:last-child i,
+.flow-track span:last-child { background: var(--red); }
 .chart-detail { font-weight: 640; font-size: .74rem; }
 .cash-chart { display: flex; position: relative; margin: 18px 20px 31px; height: 153px; }
 .cash-axis { width: 43px; flex: 0 0 43px; position: relative; color: var(--muted); font-size: .73rem; }
@@ -175,7 +179,8 @@ tbody tr:hover { background: #fbfcff; }
 .transaction-name .mobile-details { display: none; }
 .category-chip { display: inline-block; background: #edf2fb; color: #425779; border-radius: 15px; padding: 4px 8px; font-size: .73rem; font-weight: 650; overflow-wrap: anywhere; }
 .amount { color: #27364f; font-weight: 730; font-variant-numeric: tabular-nums; }
-.amount.positive { color: var(--green); }
+.amount.income { color: var(--green); }
+.amount.expense { color: var(--red); }
 .date-cell, .amount, .balance-col { white-space: nowrap; }
 .row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
 .row-actions .icon-button { min-height: 34px; min-width: 33px; }
