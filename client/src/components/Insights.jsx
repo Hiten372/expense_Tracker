@@ -4,14 +4,13 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   BarChart3,
-  ChevronLeft,
-  ChevronRight,
   CircleDollarSign,
   Donut,
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { money, months, shiftDate, summarize } from "../utils/ledger.js";
+import { DateStepper } from "./PageControls.jsx";
 import { EmptyState } from "./TransactionTable.jsx";
 
 const metricIcons = {
@@ -89,13 +88,20 @@ export function CashFlow({
   const count = calendarYear ? 12 : rollingMonths;
   const selected = date.slice(0, 7);
   const rolling = !calendarYear && !acrossYears;
-  // Bar clicks preserve the visible months. External date changes reset the range.
-  const [view, setView] = useState(null);
-  if (view && (!rolling || view.selection !== selected)) setView(null);
-  const windowEnd = view?.end ?? selected;
+  // Keep the selected bar in the same column when either month picker moves.
+  const [monthsAhead, setMonthsAhead] = useState(0);
+  if (!rolling && monthsAhead) setMonthsAhead(0);
+  const endDate = shiftDate(date, "Monthly", monthsAhead);
+  const windowEnd = monthsAhead && endDate === date ? "2099-12" : endDate.slice(0, 7);
   const positionChart = useCallback((node) => {
-    if (node && rolling) node.scrollLeft = view?.earlier ? 0 : node.scrollWidth;
-  }, [rolling, count, windowEnd, view?.earlier]);
+    if (!node || !rolling) return;
+    const bar = node.querySelector(".chart-column.selected");
+    if (!bar) return;
+    const bounds = node.getBoundingClientRect();
+    const column = bar.getBoundingClientRect();
+    if (column.left < bounds.left) node.scrollLeft += column.left - bounds.left;
+    if (column.right > bounds.right) node.scrollLeft += column.right - bounds.right;
+  }, [rolling, count, windowEnd, selected]);
   const years = [
     ...new Set(entries.map((entry) => entry.date.slice(0, 4))),
   ].sort();
@@ -141,14 +147,8 @@ export function CashFlow({
     series.find(({ key }) => key === selected);
   const showDetails = inspected && activeBucket;
 
-  function moveWindow(step) {
-    const next = shiftDate(windowEnd + "-01", "Monthly", step);
-    setInspected(null);
-    setView({ selection: selected, end: next.slice(0, 7), earlier: step < 0 });
-  }
-
-  function selectBucket(key) {
-    if (rolling) setView({ ...view, selection: key, end: windowEnd });
+  function selectBucket(key, index) {
+    if (rolling) setMonthsAhead(series.length - 1 - index);
     onMonth?.(key.length === 4 ? key + "-01-01" : key + "-01");
   }
 
@@ -178,7 +178,7 @@ export function CashFlow({
             value={count}
             onChange={(event) => {
               setInspected(null);
-              setView(null);
+              setMonthsAhead(0);
               setCount(Number(event.target.value));
             }}
           >
@@ -188,16 +188,8 @@ export function CashFlow({
         )}
       </div>
       {rolling && (
-        <div className="cash-navigation">
-          <button type="button" className="icon-button" aria-label="Show earlier month"
-            disabled={series[0].key === "2000-01"} onClick={() => moveWindow(-1)}>
-            <ChevronLeft size={16} />
-          </button>
-          <span>{series[0].label} {series[0].key.slice(0, 4)} – {series.at(-1).label} {windowEnd.slice(0, 4)}</span>
-          <button type="button" className="icon-button" aria-label="Show later month"
-            disabled={windowEnd === "2099-12"} onClick={() => moveWindow(1)}>
-            <ChevronRight size={16} />
-          </button>
+        <div className="cash-navigation" role="group" aria-label="Cash flow month">
+          <DateStepper date={date} onChange={onMonth} />
         </div>
       )}
       <div className="chart-legend">
@@ -253,7 +245,7 @@ export function CashFlow({
                 aria-hidden="true"
               />
             ))}
-            {series.map(({ key, label, totals }) => (
+            {series.map(({ key, label, totals }, index) => (
               <button
                 key={key}
                 aria-pressed={acrossYears ? undefined : key === selected}
@@ -280,7 +272,7 @@ export function CashFlow({
                 onMouseLeave={() => setInspected(null)}
                 onFocus={() => setInspected(key)}
                 onBlur={() => setInspected(null)}
-                onClick={() => selectBucket(key)}
+                onClick={() => selectBucket(key, index)}
               >
                 {bar(totals.income, "income")}
                 {bar(totals.expense, "expense")}
