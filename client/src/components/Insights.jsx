@@ -256,6 +256,7 @@ export function CashFlow({
             {series.map(({ key, label, totals }) => (
               <button
                 key={key}
+                aria-pressed={acrossYears ? undefined : key === selected}
                 className={
                   "chart-column" + (key === selected ? " selected" : "")
                 }

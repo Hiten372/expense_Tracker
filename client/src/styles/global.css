@@ -734,8 +734,16 @@ select {
   transform: translateX(-50%);
   font-size: 0.75rem;
 }
+.chart-column.selected {
+  background: light-dark(#e6efff, #203e50);
+  box-shadow: inset 0 0 0 1px light-dark(#86a8ec, #659ec5);
+}
 .chart-column.selected .chart-month {
-  color: light-dark(#2348bb, #a3d9fa);
+  background: light-dark(#2348bb, #a3d9fa);
+  color: light-dark(#fff, #102d40);
+  border-radius: 6px;
+  padding: 1px 5px;
+  bottom: -23px;
   font-weight: 750;
 }
 .chart-bar {
