@@ -1,4 +1,5 @@
 'use client';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import React, { useState } from 'react';
 import { Eye, EyeOff, Wallet } from 'lucide-react';
 import Link from 'next/link';
@@ -36,6 +37,7 @@ export function AuthPage({ register = false, destination }) {
 
   return <main className="session-state">
     <section className="panel auth-card">
+          <ThemeToggle />
       <Link href="/" className="brand-icon" aria-label="Ledger home"><Wallet size={23} aria-hidden="true" /></Link>
       <h1>{title}</h1>
       <p>{register ? 'Create a private journal for your income, spending, and funds.' : 'Pick up where you left off in your personal ledger.'}</p>

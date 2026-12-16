@@ -1,5 +1,6 @@
 'use client';
 
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, Check, ChevronRight, LayoutGrid, LogOut, ReceiptText, Search, ShieldCheck, Wallet, X } from 'lucide-react';
 import { TransactionDialog } from '../components/TransactionDialog.jsx';
@@ -165,6 +166,7 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
       <header className="topbar">
         <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={15} /><strong>{activePage}</strong></div>
         <div className="top-actions">
+          <ThemeToggle />
           {guest && <a href="/login" className="text-button exit-demo">Exit demo</a>}
           {demoMode && <span className="demo-badge"><span /> Demo mode</span>}
           <Link className="icon-button search-link" aria-label="Search transactions" title="Search transactions" href={base + "/transactions?search=1"} prefetch><Search size={19} /></Link>

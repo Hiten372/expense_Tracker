@@ -8,5 +8,14 @@ export const metadata = {
 export const viewport = { themeColor: '#0c3029' };
 
 export default function RootLayout({ children }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en" suppressHydrationWarning>
+    <head>
+      <script dangerouslySetInnerHTML={{ __html: `
+        try {
+          const theme = localStorage.getItem('ledger-theme');
+          if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+        } catch {}
+      ` }} />
+    </head>
+    <body>{children}</body></html>;
 }

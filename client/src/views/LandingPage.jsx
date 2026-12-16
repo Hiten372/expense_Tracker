@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -155,7 +156,8 @@ export function PublicEntry() {
     <header className={styles.wrap}>
       <Brand />
       <nav aria-label="About Ledger"><a href="#tour">Product tour</a><a href="#features">Features</a><a href="#faq">FAQ</a></nav>
-      <div className={styles.account}><Link href="/login">Sign in</Link><Link className={styles.primary} href="/register">Get started</Link></div>
+      <div className={styles.account}>
+          <ThemeToggle /><Link href="/login">Sign in</Link><Link className={styles.primary} href="/register">Get started</Link></div>
     </header>
     <main>
       <section className={styles.wrap + ' ' + styles.hero}>

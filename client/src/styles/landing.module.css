@@ -1,9 +1,9 @@
 ﻿.site {
-  --forest: #103f34;
-  --cream: #faf7ed;
+  --forest: light-dark(#103f34, #e3f3e9);
+  --cream: light-dark(#faf7ed, #0d1c18);
   --lime: #d9f593;
   background:
-    radial-gradient(ellipse 60% 540px at 85% 230px, #e3efd2, transparent),
+    radial-gradient(ellipse 60% 540px at 85% 230px, light-dark(#e3efd2, #214638), transparent),
     var(--cream);
   color: var(--forest);
   font-family: "Segoe UI", Arial, sans-serif;
@@ -57,7 +57,7 @@
   text-underline-offset: 5px;
 }
 .primary {
-  background: var(--forest);
+  background: #103f34;
   color: white;
   padding: 13px 23px;
   border-radius: 99px;
@@ -89,13 +89,13 @@
   font-size: clamp(4rem, 7.55vw, 6.4rem);
 }
 .hero em {
-  color: #207356;
+  color: light-dark(#207356, #90dab4);
 }
 .copy p,
 .spread p {
   max-width: 435px;
   margin: 28px 0 34px;
-  color: #415c51;
+  color: light-dark(#415c51, #b6cec4);
   font-size: clamp(18px, 1.5vw, 21px);
   line-height: 1.52;
   letter-spacing: -0.02em;
@@ -385,8 +385,8 @@
 }
 
 .tour {
-  background: var(--forest);
-  color: var(--cream);
+  background: #103f34;
+  color: #faf7ed;
   padding: 52px 0 84px;
 }
 .switcher {
@@ -455,7 +455,7 @@
 .caption span,
 .row small {
   font-size: 14px;
-  color: #516b60;
+  color: light-dark(#516b60, #b6cec4);
 }
 .row,
 .fund {
@@ -468,7 +468,7 @@
   margin-left: auto;
 }
 .income {
-  color: #107555;
+  color: light-dark(#107555, #90dab4);
 }
 .bar {
   margin-top: 21px;
@@ -524,7 +524,7 @@
 .faq p {
   padding-bottom: 24px;
   line-height: 1.6;
-  color: #38594d;
+  color: light-dark(#38594d, #b6cec4);
 }
 .faq a {
   text-decoration: underline;
@@ -684,7 +684,7 @@
 .features > p {
   margin: 16px 0 40px;
   font-size: 18px;
-  color: #415c51;
+  color: light-dark(#415c51, #b6cec4);
 }
 .featureGrid {
   display: grid;
@@ -697,7 +697,7 @@
   border-top: 1px dashed #153e3460;
 }
 .feature > svg {
-  color: #207356;
+  color: light-dark(#207356, #90dab4);
 }
 .feature h3 {
   display: flex;
@@ -708,7 +708,7 @@
   letter-spacing: -0.035em;
 }
 .feature p {
-  color: #415c51;
+  color: light-dark(#415c51, #b6cec4);
   line-height: 1.55;
 }
 .site .featureGrid .feature:hover {
@@ -773,7 +773,7 @@
   grid-template-columns: 1.2fr 1fr;
   gap: 6%;
   align-items: center;
-  background: #e6efdf;
+  background: light-dark(#e6efdf, #18362c);
   border-radius: 18px;
 }
 .example span,
@@ -793,7 +793,7 @@
 }
 .example p {
   line-height: 1.55;
-  color: #38594d;
+  color: light-dark(#38594d, #b6cec4);
   margin-bottom: 20px;
 }
 .estimate {
@@ -820,7 +820,7 @@
   border-color: var(--forest);
 }
 .estimate button[aria-pressed="true"] {
-  background: var(--forest);
+  background: #103f34;
   color: white;
 }
 .estimate strong {
@@ -834,7 +834,7 @@
   display: block;
   margin-top: 12px;
   font-size: 14px;
-  color: #415c51;
+  color: light-dark(#415c51, #b6cec4);
   line-height: 1.5;
 }
 @media (max-width: 840px) {
@@ -855,4 +855,10 @@
   .estimate {
     padding: 14px;
   }
+}
+
+@media (max-width: 430px) {
+  .site header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding-block: 12px; }
+  .account { gap: 6px; margin-left: auto; }
+  .account .primary { padding-inline: 10px; }
 }
