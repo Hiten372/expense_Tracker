@@ -670,11 +670,21 @@ select {
   font-weight: 640;
   font-size: 0.74rem;
 }
+.cash-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
 .cash-chart {
   display: flex;
   position: relative;
-  margin: 18px 20px 31px;
-  height: 153px;
+  margin: 18px 20px 5px;
+  overflow-x: auto;
+  height: 196px;
+  padding-block: 7px 30px;
 }
 .cash-axis {
   width: 43px;
@@ -695,13 +705,6 @@ select {
   flex: 1;
   grid-template-columns: repeat(var(--buckets), minmax(0, 1fr));
   min-width: 0;
-}
-.cash-chart:has(.cash-plot[style]) {
-  overflow-x: auto;
-  height: 196px;
-  padding-top: 7px;
-  padding-bottom: 30px;
-  margin-bottom: 5px;
 }
 .gridline {
   width: 100%;
@@ -1570,7 +1573,7 @@ dialog form,
   }
   .cash-chart {
     margin-inline: 13px;
-    height: 134px;
+    height: 177px;
   }
   .cash-axis {
     width: 36px;
@@ -1581,9 +1584,6 @@ dialog form,
   }
   .chart-month {
     font-size: 0.68rem;
-  }
-  .cash-chart[style*="--buckets: 12"] .chart-month {
-    transform: translateX(-50%) rotate(-38deg);
   }
   .transactions-table .category-cell,
   .transactions-table .date-cell,

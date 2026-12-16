@@ -1,15 +1,17 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   ArrowDownLeft,
   ArrowLeftRight,
   ArrowUpRight,
   BarChart3,
+  ChevronLeft,
+  ChevronRight,
   CircleDollarSign,
   Donut,
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
-import { money, months, summarize } from "../utils/ledger.js";
+import { money, months, shiftDate, summarize } from "../utils/ledger.js";
 import { EmptyState } from "./TransactionTable.jsx";
 
 const metricIcons = {
@@ -86,6 +88,14 @@ export function CashFlow({
   const [rollingMonths, setCount] = useState(initialMonths);
   const count = calendarYear ? 12 : rollingMonths;
   const selected = date.slice(0, 7);
+  const rolling = !calendarYear && !acrossYears;
+  // Bar clicks preserve the visible months. External date changes reset the range.
+  const [view, setView] = useState(null);
+  if (view && (!rolling || view.selection !== selected)) setView(null);
+  const windowEnd = view?.end ?? selected;
+  const positionChart = useCallback((node) => {
+    if (node && rolling) node.scrollLeft = view?.earlier ? 0 : node.scrollWidth;
+  }, [rolling, count, windowEnd, view?.earlier]);
   const years = [
     ...new Set(entries.map((entry) => entry.date.slice(0, 4))),
   ].sort();
@@ -98,7 +108,7 @@ export function CashFlow({
         ),
       }))
     : Array.from({ length: count }, (_, index) => {
-        const [year, month] = selected.split("-").map(Number);
+        const [year, month] = (calendarYear ? selected : windowEnd).split("-").map(Number);
         const key = new Date(Date.UTC(year, calendarYear ? index : month - count + index, 1))
           .toISOString()
           .slice(0, 7);
@@ -131,6 +141,17 @@ export function CashFlow({
     series.find(({ key }) => key === selected);
   const showDetails = inspected && activeBucket;
 
+  function moveWindow(step) {
+    const next = shiftDate(windowEnd + "-01", "Monthly", step);
+    setInspected(null);
+    setView({ selection: selected, end: next.slice(0, 7), earlier: step < 0 });
+  }
+
+  function selectBucket(key) {
+    if (rolling) setView({ ...view, selection: key, end: windowEnd });
+    onMonth?.(key.length === 4 ? key + "-01-01" : key + "-01");
+  }
+
   function bar(value, type) {
     return (
       <span
@@ -157,6 +178,7 @@ export function CashFlow({
             value={count}
             onChange={(event) => {
               setInspected(null);
+              setView(null);
               setCount(Number(event.target.value));
             }}
           >
@@ -165,6 +187,19 @@ export function CashFlow({
           </select>
         )}
       </div>
+      {rolling && (
+        <div className="cash-navigation">
+          <button type="button" className="icon-button" aria-label="Show earlier month"
+            disabled={series[0].key === "2000-01"} onClick={() => moveWindow(-1)}>
+            <ChevronLeft size={16} />
+          </button>
+          <span>{series[0].label} {series[0].key.slice(0, 4)} – {series.at(-1).label} {windowEnd.slice(0, 4)}</span>
+          <button type="button" className="icon-button" aria-label="Show later month"
+            disabled={windowEnd === "2099-12"} onClick={() => moveWindow(1)}>
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      )}
       <div className="chart-legend">
         <span>
           <i className="income" /> Income
@@ -194,7 +229,7 @@ export function CashFlow({
       ) : (
         <div
           className="cash-chart"
-          style={{ "--buckets": Math.min(series.length, 12) }}
+          ref={positionChart}
         >
           <div className="cash-axis" aria-hidden="true">
             {ticks.map((tick) => (
@@ -208,11 +243,7 @@ export function CashFlow({
           </div>
           <div
             className="cash-plot"
-            style={
-              series.length > 12
-                ? { "--buckets": series.length, minWidth: series.length * 48 }
-                : undefined
-            }
+            style={{ "--buckets": series.length, minWidth: series.length * 48 }}
           >
             {ticks.map((tick) => (
               <span
@@ -248,9 +279,7 @@ export function CashFlow({
                 onMouseLeave={() => setInspected(null)}
                 onFocus={() => setInspected(key)}
                 onBlur={() => setInspected(null)}
-                onClick={() =>
-                  onMonth?.(key.length === 4 ? key + "-01-01" : key + "-01")
-                }
+                onClick={() => selectBucket(key)}
               >
                 {bar(totals.income, "income")}
                 {bar(totals.expense, "expense")}
