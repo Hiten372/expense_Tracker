@@ -142,11 +142,14 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
       <Link href={base || "/"} prefetch className="brand"><span className="brand-icon"><Wallet size={21} /></span><span>Ledger</span></Link>
       <div className="sidebar-label">Workspace</div>
       <nav className="main-nav" aria-label="Main navigation">
-        {links.map(({ to, label, icon: Icon }) => <Link key={to} href={base && to === "/" ? base : base + to} prefetch
+        {links.map(({ to, label, icon: Icon }, index) => <React.Fragment key={to}>
+          {index === 2 && <div id="mobile-add-slot" />}
+          <Link href={base && to === "/" ? base : base + to} prefetch
           aria-current={activePage === label ? 'page' : undefined}
           className={'nav-link' + (activePage === label ? ' current' : '')}>
           <Icon size={19} aria-hidden="true" /><span>{label}</span>
-        </Link>)}
+          </Link>
+        </React.Fragment>)}
       </nav>
       <div className="sidebar-bottom">
         {demoMode && <div className="demo-note"><ShieldCheck size={18} /><div><strong>Private demo</strong><p>{guest ? "Sample data resets on refresh or exit." : "Uses fictional transactions"}</p></div></div>}

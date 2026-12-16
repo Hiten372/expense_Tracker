@@ -20,7 +20,7 @@ const metricIcons = {
   opening: CircleDollarSign,
 };
 const palette = [
-  "#355bdd",
+  "#175d49",
   "#39a995",
   "#f2a35e",
   "#9b7fea",

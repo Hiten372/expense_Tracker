@@ -1,12 +1,25 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronLeft, ChevronRight, Download, Plus, Printer } from 'lucide-react';
 import { exportCsv, periodLabel, shiftDate, today } from '../utils/ledger.js';
 
 export function PageHeading({ title, subtitle, onAdd, children }) {
+  const [slot, setSlot] = React.useState(null);
+  React.useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 850px)');
+    const sync = () => setSlot(mobile.matches ? document.getElementById('mobile-add-slot') : null);
+    sync();
+    mobile.addEventListener('change', sync);
+    return () => mobile.removeEventListener('change', sync);
+  }, []);
+
   return <header className="page-heading">
     <div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
     <div className="heading-actions">{children}
-      {onAdd && <button className="button primary" onClick={onAdd}><Plus size={19} />Add transaction</button>}
+      {onAdd && (slot ? createPortal(
+        <button className="button primary" aria-label="Add transaction" onClick={onAdd}><Plus size={24} /></button>,
+        slot
+      ) : <button className="button primary" onClick={onAdd}><Plus size={19} />Add transaction</button>)}
     </div>
   </header>;
 }
