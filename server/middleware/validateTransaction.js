@@ -3,7 +3,7 @@ export function parseTransaction(body) {
   if (typeof date !== 'string' || !/^20\d\d-\d\d-\d\d$/.test(date)) return null;
   const parsed = new Date(date);
   if (!Number.isFinite(+parsed) || parsed.toISOString().slice(0, 10) !== date) return null;
-  if (!['income', 'expense', 'transfer'].includes(type) || typeof category !== 'string' ||
+  if (!['income', 'expense'].includes(type) || typeof category !== 'string' ||
       !category.trim() || category.length > 80 || typeof description !== 'string' || description.length > 150 ||
       !Number.isSafeInteger(cents) || cents === 0 || Math.abs(cents) > 100000000000) return null;
   if (fundId !== undefined && fundId !== null && (typeof fundId !== 'string' || fundId.length > 80)) return null;

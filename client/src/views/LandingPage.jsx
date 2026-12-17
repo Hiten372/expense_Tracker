@@ -91,7 +91,7 @@ function Tour() {
 }
 
 const features = [
-  [ReceiptText, 'Daily entries', 'Log income, expenses and transfers in rupees. Add a note or create your own category.', '/demo/transactions'],
+  [ReceiptText, 'Daily entries', 'Log income and expenses in rupees. Add a note or create your own category.', '/demo/transactions'],
   [Search, 'Transaction search', 'Find a payment by date, category or description, even if you only remember part of the name.', '/demo/transactions?search=1'],
   [ChartColumn, 'Spending reports', 'Compare income and expenses by month or year. Pick a category to see the purchases behind its total.', '/demo/analytics'],
   [ScanSearch, 'Smart insights', 'Spot unusually large purchases and possible subscriptions as your transaction history grows.', '/demo/analytics#smart-title'],

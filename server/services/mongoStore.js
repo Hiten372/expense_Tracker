@@ -49,7 +49,7 @@ export async function openMongoStore() {
       return user && clientRecord(user);
     },
     async list(ownerId) {
-      return (await Transaction.find({ ownerId }).lean()).map(clientRecord);
+      return (await Transaction.find({ ownerId, type: { $in: ['income', 'expense'] } }).lean()).map(clientRecord);
     },
     async listFunds(ownerId) {
       return (await Fund.find({ ownerId }).sort({ name: 1 }).lean()).map(

@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from "react";
 import {
   ArrowDownLeft,
-  ArrowLeftRight,
   ArrowUpRight,
   BarChart3,
   CircleDollarSign,
@@ -17,7 +16,6 @@ const metricIcons = {
   balance: Wallet,
   income: ArrowDownLeft,
   expense: ArrowUpRight,
-  transfer: ArrowLeftRight,
   opening: CircleDollarSign,
 };
 const palette = [
@@ -339,12 +337,10 @@ export function CategoryBreakdown({
   const verb = {
     expense: "spent",
     income: "received",
-    transfer: "transferred",
   }[type];
   const label = {
     expense: "Spending by category",
     income: "Income by category",
-    transfer: "Transfers by category",
   }[type];
 
   return (
@@ -375,9 +371,7 @@ export function CategoryBreakdown({
             "No " +
             (type === "expense"
               ? "expenses"
-              : type === "transfer"
-                ? "transfers"
-                : "income") +
+              : "income") +
             " in this period"
           }
           description="Category totals will appear here as you add transactions."

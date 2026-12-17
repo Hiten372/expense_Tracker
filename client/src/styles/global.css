@@ -1110,7 +1110,7 @@ tbody tr:hover {
 .summary-table td {
   font-variant-numeric: tabular-nums;
 }
-.fund-metrics {
+.overview-metrics, .fund-metrics {
   grid-template-columns: 1.2fr 1fr 1fr;
 }
 .fund-list {
@@ -1664,10 +1664,10 @@ dialog form,
   .filter-fields select {
     max-width: 145px;
   }
-  .fund-metrics {
+  .overview-metrics, .fund-metrics {
     grid-template-columns: 1fr 1fr;
   }
-  .fund-metrics .hero-metric {
+  .overview-metrics .hero-metric, .fund-metrics .hero-metric {
     grid-column: 1 / -1;
   }
   .transaction-panel .panel-heading:has(.heading-actions) {

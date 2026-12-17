@@ -84,7 +84,7 @@ export function TransactionsPage({ searchByDefault = false }) {
       <SegmentedControl label="Journal period" options={Object.keys(lengths)} value={range} onChange={setRange} />
       {prefix && <DateStepper date={date} range={range} onChange={setDate} />}
     </ReportToolbar>
-    <div className="metrics-grid overview-metrics">
+    <div className="metrics-grid">
       <Metric label="Closing balance" cents={opening + totals.income - totals.expense} type="balance" description="Balance at period end" />
       <Metric label="Income" cents={totals.income} count={period.filter((entry) => entry.type === "income").length} type="income" description="Money in this period" />
       <Metric label="Expenses" cents={totals.expense} count={period.filter((entry) => entry.type === "expense").length} type="expense" description="Money out this period" />

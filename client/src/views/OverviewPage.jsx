@@ -26,7 +26,6 @@ export function OverviewPage() {
         description={'Through ' + monthLabel} loading={loading} />
       <Metric label="Income" cents={totals.income} count={period.filter((entry) => entry.type === "income").length} type="income" description="Money in this month" loading={loading} />
       <Metric label="Expenses" cents={totals.expense} count={period.filter((entry) => entry.type === "expense").length} type="expense" description="Money out this month" loading={loading} />
-      <Metric label="Transfers" cents={totals.transfer} type="transfer" description="Moved this month" loading={loading} />
     </div>
     <div className="charts-grid">
       <CashFlow entries={journalEntries} date={date} onMonth={setDate} loading={loading} />

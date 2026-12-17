@@ -26,7 +26,6 @@ export const dateText = (date) =>
 export const types = {
   income: "Income",
   expense: "Expense",
-  transfer: "Transfer",
 };
 export const categoryNames = {
   income: [
@@ -51,7 +50,6 @@ export const categoryNames = {
     "Gifts and donations",
     "Other expense",
   ],
-  transfer: ["Bank transfer"],
 };
 export function summarize(entries) {
   return entries.reduce(
@@ -59,7 +57,7 @@ export function summarize(entries) {
       totals[item.type] += item.cents;
       return totals;
     },
-    { income: 0, expense: 0, transfer: 0 },
+    { income: 0, expense: 0 },
   );
 }
 
