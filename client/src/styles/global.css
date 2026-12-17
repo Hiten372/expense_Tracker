@@ -574,6 +574,14 @@ p {
 .hero-metric strong {
   color: white;
 }
+@media screen {
+  .hero-metric strong.positive {
+    color: #80ffad;
+  }
+  .hero-metric strong.negative {
+    color: #ffaaaa;
+  }
+}
 .hero-metric .metric-icon {
   color: white;
   background: #ffffff25;

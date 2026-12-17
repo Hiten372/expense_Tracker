@@ -48,7 +48,11 @@ export function Metric({ label, cents, type, description, loading, count }) {
       {loading ? (
         <span className="metric-skeleton" aria-label="Loading" />
       ) : (
-        <strong>{money(cents)}</strong>
+        <strong className={type === "balance" && cents !== 0
+          ? (cents > 0 ? "positive" : "negative")
+          : undefined}>
+          {money(cents)}
+        </strong>
       )}
       <p>{loading || count == null ? description : averageLabel(cents, count)}</p>
     </section>
