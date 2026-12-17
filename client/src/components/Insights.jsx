@@ -9,7 +9,7 @@ import {
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
-import { money, months, shiftDate, summarize } from "../utils/ledger.js";
+import { averageLabel, money, months, shiftDate, summarize } from "../utils/ledger.js";
 import { DateStepper } from "./PageControls.jsx";
 import { EmptyState } from "./TransactionTable.jsx";
 
@@ -33,7 +33,7 @@ const categoryPercent = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 });
 
-export function Metric({ label, cents, type, description, loading }) {
+export function Metric({ label, cents, type, description, loading, count }) {
   const Icon = metricIcons[type];
   return (
     <section
@@ -50,7 +50,7 @@ export function Metric({ label, cents, type, description, loading }) {
       ) : (
         <strong>{money(cents)}</strong>
       )}
-      <p>{description}</p>
+      <p>{loading || count == null ? description : averageLabel(cents, count)}</p>
     </section>
   );
 }
@@ -299,12 +299,13 @@ export function CategoryBreakdown({
   period,
 }) {
   const grouped = new Map();
+  const counts = new Map();
+  let count = 0;
   for (const entry of entries) {
-    if (entry.type === type)
-      grouped.set(
-        entry.category,
-        (grouped.get(entry.category) || 0) + entry.cents,
-      );
+    if (entry.type !== type) continue;
+    count++;
+    counts.set(entry.category, (counts.get(entry.category) || 0) + 1);
+    grouped.set(entry.category, (grouped.get(entry.category) || 0) + entry.cents);
   }
   const sorted = [...grouped].sort(
     (a, b) => Math.abs(b[1]) - Math.abs(a[1]) || a[0].localeCompare(b[0]),
@@ -348,6 +349,7 @@ export function CategoryBreakdown({
         <div>
           <h2>{label}</h2>
           <p>
+            {!loading && count > 0 && <>{averageLabel(total, count)}<br /></>}
             {dashboard
               ? "A breakdown of your expenses"
               : "Select a category to see its transactions"}
@@ -404,7 +406,10 @@ export function CategoryBreakdown({
               const copy = (
                 <>
                   <i style={{ background: color }} />
-                  <span>{name}</span>
+                  <span>
+                    {name}
+                    {!remaining && <small>{averageLabel(cents, counts.get(name))}</small>}
+                  </span>
                   {dashboard ? (
                     <strong>{Math.round(share * 100)}%</strong>
                   ) : (

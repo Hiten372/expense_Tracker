@@ -835,6 +835,12 @@ select {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.category-legend span small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.71rem;
+  line-height: 1.4;
+}
 .category-legend strong {
   color: light-dark(#334461, #c4d9d0);
 }

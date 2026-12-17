@@ -86,8 +86,8 @@ export function TransactionsPage({ searchByDefault = false }) {
     </ReportToolbar>
     <div className="metrics-grid overview-metrics">
       <Metric label="Closing balance" cents={opening + totals.income - totals.expense} type="balance" description="Balance at period end" />
-      <Metric label="Income" cents={totals.income} type="income" description="Money in this period" />
-      <Metric label="Expenses" cents={totals.expense} type="expense" description="Money out this period" />
+      <Metric label="Income" cents={totals.income} count={period.filter((entry) => entry.type === "income").length} type="income" description="Money in this period" />
+      <Metric label="Expenses" cents={totals.expense} count={period.filter((entry) => entry.type === "expense").length} type="expense" description="Money out this period" />
       <Metric label="Carry forward" cents={opening} type="opening" description="Balance at period start" />
     </div>
     <div className="panel filter-bar">

@@ -24,8 +24,8 @@ export function OverviewPage() {
     <div className="metrics-grid overview-metrics">
       <Metric label="Closing balance" cents={before.income - before.expense + totals.income - totals.expense} type="balance"
         description={'Through ' + monthLabel} loading={loading} />
-      <Metric label="Income" cents={totals.income} type="income" description="Money in this month" loading={loading} />
-      <Metric label="Expenses" cents={totals.expense} type="expense" description="Money out this month" loading={loading} />
+      <Metric label="Income" cents={totals.income} count={period.filter((entry) => entry.type === "income").length} type="income" description="Money in this month" loading={loading} />
+      <Metric label="Expenses" cents={totals.expense} count={period.filter((entry) => entry.type === "expense").length} type="expense" description="Money out this month" loading={loading} />
       <Metric label="Transfers" cents={totals.transfer} type="transfer" description="Moved this month" loading={loading} />
     </div>
     <div className="charts-grid">
