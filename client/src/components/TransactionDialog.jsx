@@ -21,17 +21,20 @@ export function TransactionDialog({ demoHidden, setDemoHidden, userId, transacti
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(initialError);
-  const removed = hidden[fields.type] || [];
+  const fundId = fields.fundId || '';
+  const categoryKey = fundId ? `fund:${fundId}:${fields.type}` : fields.type;
+  const removed = hidden[categoryKey] || [];
+  const matchesScope = (item) => item?.type === fields.type && (item.fundId || '') === fundId;
   const categories = [...new Set([
-    ...categoryNames[fields.type],
-    ...entries.filter((item) => item.type === fields.type).map((item) => item.category),
-    ...(draft?.type === fields.type ? [draft.category] : []),
-    ...(transaction?.type === fields.type ? [transaction.category] : []),
+    ...(fundId ? [] : categoryNames[fields.type]),
+    ...entries.filter(matchesScope).map((item) => item.category),
+    ...(matchesScope(draft) ? [draft.category] : []),
+    ...(matchesScope(transaction) ? [transaction.category] : []),
     ...removed,
   ])];
   function toggleCategory(name) {
     const restoring = removed.includes(name);
-    const next = { ...hidden, [fields.type]: restoring
+    const next = { ...hidden, [categoryKey]: restoring
       ? removed.filter((item) => item !== name)
       : [...removed, name] };
     try {
@@ -49,6 +52,11 @@ export function TransactionDialog({ demoHidden, setDemoHidden, userId, transacti
   }
   function change(event) {
     const { name, value } = event.target;
+    if (name === 'fundId') {
+      setCreatingCategory(false);
+      setFields({ ...fields, fundId: value, category: '' });
+      return;
+    }
     setFields({ ...fields, [name]: value });
   }
   function selectType(type) {
@@ -116,7 +124,7 @@ export function TransactionDialog({ demoHidden, setDemoHidden, userId, transacti
           <option value="">Journal</option>
           {funds.map((fund) => <option key={fund.id} value={fund.id}>{fund.name}</option>)}
         </select></label>}
-        <details className="full category-settings">
+        {categories.length > 0 && <details className="full category-settings">
           <summary>Manage categories</summary>
           <p>Changes apply immediately in this browser. Past transactions stay unchanged.</p>
           <ul>{categories.map((name) => <li key={name}>
@@ -126,7 +134,7 @@ export function TransactionDialog({ demoHidden, setDemoHidden, userId, transacti
               {removed.includes(name) ? 'Restore' : 'Remove'}
             </button>
           </li>)}</ul>
-        </details>
+        </details>}
         <label className="full">Description<input name="description" placeholder="Optional note" maxLength={150} value={fields.description} onChange={change}/></label>
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
