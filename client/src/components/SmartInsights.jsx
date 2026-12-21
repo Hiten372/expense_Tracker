@@ -43,7 +43,13 @@ function Related({ item, entries, listProps, close }) {
   </div>;
 }
 
-export function SmartInsights({ guest, period, entries, listProps }) {
+export function SmartInsights({ month, ...props }) {
+  const [range, setRange] = useState('Monthly');
+  const period = range === 'All time' ? 'all' : range === 'Yearly' ? month.slice(0, 4) : month;
+  return <InsightResults key={period} period={period} range={range} setRange={setRange} {...props} />;
+}
+
+function InsightResults({ guest, period, entries, listProps, range, setRange }) {
   const label = period === 'all' ? 'All time' : period.length === 4 ? period : periodLabel(period + '-01', 'Monthly');
   const [result, setResult] = useState(null);
   const [revision, setRevision] = useState(0);
@@ -71,6 +77,12 @@ export function SmartInsights({ guest, period, entries, listProps }) {
       <div><h2 id="smart-title"><Sparkles size={19} /> Smart spending insights</h2>
         <p>{label} · Journal only</p></div>
       <div className="smart-actions">
+        <select className="compact-select" aria-label="Insights period" value={range}
+          onChange={(event) => setRange(event.target.value)}>
+          <option>Monthly</option>
+          <option>Yearly</option>
+          <option>All time</option>
+        </select>
         {items.length > 0 && <button className="text-button" aria-expanded={expanded}
           onClick={() => { setExpanded(!expanded); setSelected(null); }}>
           {expanded ? 'Show highlights' : 'View all insights (' + items.length + ')'}</button>}

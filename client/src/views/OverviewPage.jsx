@@ -3,13 +3,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { useLedger } from '../layouts/LedgerLayout.jsx';
+import { SmartInsights } from '../components/SmartInsights.jsx';
 import { CashFlow, CategoryBreakdown, Metric, SpendingTrend } from '../components/Insights.jsx';
 import { DateStepper, entryDate, PageHeading } from '../components/PageControls.jsx';
 import { TransactionTable } from '../components/TransactionTable.jsx';
 import { periodLabel, summarize } from '../utils/ledger.js';
 
 export function OverviewPage() {
-  const { base, date, setDate, journalEntries, addTransaction, listProps, loading = false } = useLedger();
+  const { base, guest, date, setDate, journalEntries, addTransaction, listProps, loading = false } = useLedger();
   const month = date.slice(0, 7);
   const period = journalEntries.filter((entry) => entry.date.startsWith(month));
   const before = summarize(journalEntries.filter((entry) => entry.date < month));
@@ -32,6 +33,7 @@ export function OverviewPage() {
       <CategoryBreakdown base={base} entries={period} period={month} dashboard loading={loading} />
     </div>
     <SpendingTrend entries={journalEntries} date={date} loading={loading} />
+    <SmartInsights guest={guest} month={month} entries={journalEntries} listProps={listProps} />
     <TransactionTable entries={period} title="Recent transactions" subtitle={'Journal activity for ' + monthLabel}
       actions={<Link className="button" prefetch href={base + '/transactions?period=' + month}>View transactions</Link>}
       preview={5} loading={loading} onAdd={add} {...listProps} />

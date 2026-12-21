@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { SmartInsights } from '../components/SmartInsights.jsx';
 import { useLedger } from '../layouts/LedgerLayout.jsx';
 import { CashFlow, CategoryBreakdown, SpendingTrend } from '../components/Insights.jsx';
 import { DateStepper, entryDate, PageHeading, ReportToolbar, SegmentedControl } from '../components/PageControls.jsx';
@@ -9,7 +8,7 @@ import { TransactionTable } from '../components/TransactionTable.jsx';
 import { periodLabel, today, types } from '../utils/ledger.js';
 
 export function AnalyticsPage() {
-  const { guest, date, setDate, journalEntries, addTransaction, listProps, loading = false } = useLedger();
+  const { date, setDate, journalEntries, addTransaction, listProps, loading = false } = useLedger();
   const [range, setRange] = useState('Monthly');
   const [type, setType] = useState('expense');
   const [category, setCategory] = useState('');
@@ -52,7 +51,6 @@ export function AnalyticsPage() {
       <CategoryBreakdown entries={entries} type={type} category={category} onCategory={setCategory} loading={loading} />
     </div>
     {type === 'expense' && <SpendingTrend entries={journalEntries} date={date} range={range} category={category} loading={loading} />}
-    <SmartInsights guest={guest} key={range + period} period={allTime ? "all" : period} entries={journalEntries} listProps={listProps} />
     {category && <TransactionTable key={category} entries={detail} title={category} loading={loading} onAdd={add}
       actions={<button className="button" onClick={() => setCategory('')}>All categories</button>} {...listProps} />}
   </>;

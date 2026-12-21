@@ -94,7 +94,7 @@ const features = [
   [ReceiptText, 'Daily entries', 'Log income and expenses in rupees. Add a note or create your own category.', '/demo/transactions'],
   [Search, 'Transaction search', 'Find a payment by date, category or description, even if you only remember part of the name.', '/demo/transactions?search=1'],
   [ChartColumn, 'Spending reports', 'Compare income and expenses by month or year. Pick a category to see the purchases behind its total.', '/demo/analytics'],
-  [ScanSearch, 'Smart insights', 'Spot unusually large purchases and possible subscriptions as your transaction history grows.', '/demo/analytics#smart-title'],
+  [ScanSearch, 'Smart insights', 'Spot unusually large purchases and possible subscriptions as your transaction history grows.', '/demo#smart-title'],
   [PiggyBank, 'Savings funds', 'Give your holiday and emergency savings their own balances, separate from everyday spending.', '/demo/funds'],
   [FileDown, 'CSV and PDF exports', 'Choose a date range, then download a spreadsheet or use Print to save a PDF.', '/demo/transactions'],
 ];
@@ -110,7 +110,7 @@ function InsightExample() {
       <span><ScanSearch size={19} aria-hidden="true" /> Smart insights · Sample for June 2026</span>
       <h3 id="insight-example">What if you spent less on shopping?</h3>
       <p>In June, you spent {money(shoppingTotal)} on shopping, including {money(shopping[0].cents)} on clothing and {money(shopping[1].cents)} on home supplies.</p>
-      <Link href="/demo/analytics#smart-title">Explore smart insights <ArrowUpRight size={17} /></Link>
+      <Link href="/demo#smart-title">Explore smart insights <ArrowUpRight size={17} /></Link>
     </div>
     <div className={styles.estimate}>
       <div role="group" aria-label="Reduce shopping by">

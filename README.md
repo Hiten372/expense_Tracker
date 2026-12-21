@@ -42,11 +42,11 @@ To attach legacy unowned MongoDB records to an account, register first, then run
 
 ## Smart spending insights
 
-Open **Analytics** and choose Monthly, Yearly or All time. Monthly includes comparisons and habits. Longer periods show category share, savings rate and estimated savings across the selected range. **View all insights** expands the ranked list. Select a card to inspect related transactions. Insights refresh after confirmed saves and deletes.
+Open **Overview** and choose Monthly, Yearly or All time in **Smart spending insights**. Monthly and Yearly use the month and year selected on Overview. Monthly includes comparisons and habits. Longer periods show category share, savings rate and estimated savings across the selected range. **View all insights** expands the ranked list. Select a card to inspect related transactions. Insights refresh after confirmed saves and deletes.
 
 The monthly endpoint requires a session cookie. Example request — `GET /api/insights?year=2026&month=3&timeZone=Asia%2FKolkata`. You can also supply a combined month such as 2026-03. Missing fields default to the current local period. The dashboard passes the browser time zone. The API defaults to Asia/Kolkata.
 
-The query selects the signed-in user's journal income and expenses for the selected month and up to six preceding months. It excludes transfers and funds. Comparisons match elapsed days for partial months and use full historical months. Refunds reduce spending without counting as purchases. Results are calculated on demand. If the monthly endpoint returns 404, Analytics uses the same calculations on the loaded journal.
+The query selects the signed-in user's journal income and expenses for the selected month and up to six preceding months. It excludes transfers and funds. Comparisons match elapsed days for partial months and use full historical months. Refunds reduce spending without counting as purchases. Results are calculated on demand. If the monthly endpoint returns 404, Overview uses the same calculations on the loaded journal.
 
 ## Verification
 
@@ -61,6 +61,6 @@ Run `npm test` and `npm run build` at the repository root. For manual checks use
 | Habits | After day 14, compare four or more purchase dates including weekdays and weekends. Repeat a matching payment once in each of three months around the same date to check possible subscriptions. |
 | Achievements | Reduce category spending, increase net savings or leave two completed days without purchases after recorded activity. Expand the list to see improvements. |
 | Isolation and refresh | Add, edit and delete a purchase. Check its related rows. Transfers and fund entries should have no effect. Check a second account for isolation. |
-| Empty and error states | Select an empty month. Block the insights request in developer tools, switch months, then unblock and retry. Other Analytics sections should stay usable. |
+| Empty and error states | Select an empty month. Block the insights request in developer tools, switch months, then unblock and retry. Other Overview sections should stay usable. |
 
 Unusual purchases rank first, followed by spending increases of at least 20%, discretionary saving estimates, general observations and improvements. Suggestions use English category names and require at least 10% of expenses. Outliers require five previous purchases, at least twice the median and more than three scaled median absolute deviations above it.
