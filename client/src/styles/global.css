@@ -616,15 +616,15 @@ p {
 .category-panel {
   min-height: 295px;
 }
+select,
+select option {
+  color: var(--ink);
+  background-color: var(--surface);
+}
 select {
-  color: light-dark(#344764, #c4d9d0);
-  appearance: none;
-  background: #fff
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%2356647d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    right 9px center / 16px no-repeat;
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 8px 30px 8px 10px;
+  padding: 8px 10px;
   font-size: 0.85rem;
   min-height: 39px;
   max-width: 100%;
@@ -1305,9 +1305,6 @@ dialog form,
   color: var(--ink);
   font-size: 1rem;
   font-weight: 450;
-}
-.form-grid select {
-  padding-right: 28px;
 }
 .category-settings {
   min-width: 0;
