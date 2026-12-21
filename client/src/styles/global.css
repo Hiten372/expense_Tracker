@@ -811,6 +811,62 @@ select {
   padding-inline: 5px;
   overflow-wrap: anywhere;
 }
+.spending-trend .panel-heading, .trend-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+.trend-key span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .8rem;
+}
+.trend-key i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.trend-plot {
+  position: relative;
+  height: 180px;
+  margin: 28px 28px 40px 74px;
+  font-size: .73rem;
+  color: var(--muted);
+}
+.trend-grid, .trend-plot svg {
+  position: absolute;
+  width: 100%;
+  overflow: visible;
+}
+.trend-grid {
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.trend-grid span {
+  position: absolute;
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
+}
+.trend-plot button {
+  position: absolute;
+  height: 100%;
+  max-width: 48px;
+  transform: translateX(-50%);
+  padding: 0;
+  border: none;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+}
+.trend-plot button:is(:hover, :focus-visible) {
+  background: #16a6d212;
+}
+.trend-plot button span {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+}
 .category-toggle {
   border: 0;
   border-radius: 8px;

@@ -8,7 +8,7 @@ import {
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
-import { averageLabel, money, months, shiftDate, summarize } from "../utils/ledger.js";
+import { averageLabel, money, months, periodLabel, shiftDate, summarize, today } from "../utils/ledger.js";
 import { DateStepper } from "./PageControls.jsx";
 import { EmptyState } from "./TransactionTable.jsx";
 
@@ -73,6 +73,91 @@ function niceStep(value) {
   return (
     ([1, 2, 2.5, 5, 10].find((candidate) => candidate >= coefficient) || 10) *
     magnitude
+  );
+}
+
+export function SpendingTrend({ entries, date, range = "Monthly", category, loading }) {
+  const [active, setActive] = useState(null);
+  const monthly = range === "Monthly";
+  const all = range === "All time";
+  const length = monthly ? 7 : 4;
+  const current = date.slice(0, length);
+  const previous = shiftDate(date, range, -1).slice(0, length);
+  const totals = new Map();
+  for (const entry of entries) {
+    if (entry.type !== "expense" || (category && entry.category !== category)) continue;
+    if (!all && ![current, previous].includes(entry.date.slice(0, length))) continue;
+    const key = entry.date.slice(0, all ? 4 : length + 3);
+    totals.set(key, (totals.get(key) ?? 0) + entry.cents);
+  }
+  if (loading || !totals.size) return null;
+
+  const years = all ? [...totals.keys()].sort() : [];
+  const first = Number(years[0]);
+  const now = today();
+  const series = (all || previous === current ? [current] : [current, previous]).map((prefix, i) => {
+    const [year, month] = prefix.split("-").map(Number);
+    const count = all ? Number(years.at(-1)) - first + 1
+      : monthly ? new Date(Date.UTC(year, month, 0)).getUTCDate() : 12;
+    const keys = Array.from({ length: count }, (_, j) =>
+      all ? String(first + j) : prefix + "-" + String(j + 1).padStart(2, "0"));
+    const end = keys.findLastIndex(key => key <= now || totals.has(key));
+    return {
+      label: all ? "Expenses" : periodLabel(prefix + (monthly ? "-01" : "-01-01"), range),
+      color: i ? "#ed4677" : "#16a6d2",
+      count,
+      values: keys.slice(0, end + 1).map(key => totals.get(key) ?? 0),
+    };
+  });
+  const values = series.flatMap(line => line.values);
+  const step = niceStep((Math.max(0, ...values) - Math.min(0, ...values)) / 4) || 100;
+  const low = Math.floor(Math.min(0, ...values) / step) * step;
+  const high = Math.ceil(Math.max(0, ...values) / step) * step || (low ? 0 : step);
+  const count = Math.max(...series.map(line => line.count));
+  const x = i => count === 1 ? 50 : 100 * i / (count - 1);
+  const y = value => 100 * (high - value) / (high - low);
+  const label = i => all ? first + i : monthly ? i + 1 : months[i];
+  const selected = active !== null && active < count ? active : null;
+  return (
+    <section className="panel spending-trend">
+      <div className="panel-heading">
+        <div>
+          <h2>Spending trend{category && " · " + category}</h2>
+          <p>{selected === null ? (all ? "Yearly" : monthly ? "Daily" : "Monthly") + " expenses"
+            : (monthly ? "Day " : "") + label(selected)}</p>
+        </div>
+        <div className="trend-key">
+          {series.map(line => <span key={line.label}>
+            <i style={{ background: line.color }} />{line.label}
+            {selected !== null && <b>{line.values[selected] == null ? "—" : money(line.values[selected])}</b>}
+          </span>)}
+        </div>
+      </div>
+      <div className="trend-plot" onPointerLeave={() => setActive(null)}>
+        {Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => (
+          <div className="trend-grid" key={i} style={{ top: y(low + i * step) + "%" }}>
+            <span>{axisMoney(low + i * step)}</span>
+          </div>
+        ))}
+        {series.slice().reverse().map(line => (
+          <svg key={line.label} width="100%" height="100%" aria-hidden="true" fill={line.color}>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
+              <polyline points={line.values.map((v, i) => x(i) + "," + y(v)).join(" ")}
+                fill="none" stroke={line.color} strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            </svg>
+            {line.values.map((v, i) => <circle key={i} cx={x(i) + "%"} cy={y(v) + "%"} r={selected === i ? 5 : 3} />)}
+          </svg>
+        ))}
+        {Array.from({ length: count }, (_, i) => (
+          <button key={i} type="button" style={{ left: x(i) + "%", width: (count === 1 ? 100 : 100 / (count - 1)) + "%" }}
+            aria-label={[label(i), ...series.map(line => line.label + " " + (line.values[i] == null ? "unavailable" : money(line.values[i])))].join(", ")}
+            onPointerEnter={() => setActive(i)} onClick={() => setActive(i)}
+            onFocus={() => setActive(i)} onBlur={() => setActive(null)}>
+            {(i === count - 1 || (i % Math.ceil(count / 6) === 0 && count - 1 - i >= Math.ceil(count / 6))) && <span>{label(i)}</span>}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 

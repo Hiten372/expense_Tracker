@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useLedger } from '../layouts/LedgerLayout.jsx';
-import { CashFlow, CategoryBreakdown, Metric } from '../components/Insights.jsx';
+import { CashFlow, CategoryBreakdown, Metric, SpendingTrend } from '../components/Insights.jsx';
 import { DateStepper, entryDate, PageHeading } from '../components/PageControls.jsx';
 import { TransactionTable } from '../components/TransactionTable.jsx';
 import { periodLabel, summarize } from '../utils/ledger.js';
@@ -31,6 +31,7 @@ export function OverviewPage() {
       <CashFlow entries={journalEntries} date={date} onMonth={setDate} loading={loading} />
       <CategoryBreakdown base={base} entries={period} period={month} dashboard loading={loading} />
     </div>
+    <SpendingTrend entries={journalEntries} date={date} loading={loading} />
     <TransactionTable entries={period} title="Recent transactions" subtitle={'Journal activity for ' + monthLabel}
       actions={<Link className="button" prefetch href={base + '/transactions?period=' + month}>View transactions</Link>}
       preview={5} loading={loading} onAdd={add} {...listProps} />
