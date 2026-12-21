@@ -167,6 +167,7 @@ export function CashFlow({
   onMonth,
   loading,
   title = "Cash flow",
+  lineChart = false,
   initialMonths = 6,
   acrossYears = false,
   calendarYear = false,
@@ -175,7 +176,7 @@ export function CashFlow({
   const count = calendarYear ? 12 : rollingMonths;
   const selected = date.slice(0, 7);
   const rolling = !calendarYear && !acrossYears;
-  // Keep the selected bar in the same column when either month picker moves.
+  // Keep the selected month in the same column when either month picker moves.
   const [monthsAhead, setMonthsAhead] = useState(0);
   if (!rolling && monthsAhead) setMonthsAhead(0);
   const endDate = shiftDate(date, "Monthly", monthsAhead);
@@ -361,13 +362,40 @@ export function CashFlow({
                 onBlur={() => setInspected(null)}
                 onClick={() => selectBucket(key, index)}
               >
-                {bar(totals.income, "income")}
-                {bar(totals.expense, "expense")}
+                {!lineChart && bar(totals.income, "income")}
+                {!lineChart && bar(totals.expense, "expense")}
                 <span className="chart-month" aria-hidden="true">
                   {label}
                 </span>
               </button>
             ))}
+            {lineChart && (
+              <svg className="cash-lines" width="100%" height="100%" aria-hidden="true">
+                {["income", "expense"].map((type) => {
+                  const points = series.map(({ key, totals }, index) => ({
+                    key,
+                    x: ((index + 0.5) / series.length) * 100,
+                    y: ((high - totals[type]) / span) * 100,
+                  }));
+                  return (
+                    <g key={type} color={type === "income" ? "var(--green)" : "var(--red)"}>
+                      <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible">
+                        <polyline
+                          points={points.map(({ x, y }) => x + "," + y).join(" ")}
+                          fill="none" stroke="currentColor" strokeWidth="3"
+                          strokeLinejoin="round" vectorEffect="non-scaling-stroke"
+                        />
+                      </svg>
+                      {points.map(({ key, x, y }) => (
+                        <circle key={key} cx={x + "%"} cy={y + "%"}
+                          r={key === activeBucket?.key ? 5 : 3.5}
+                          fill="currentColor" stroke="var(--surface)" strokeWidth="1.5" />
+                      ))}
+                    </g>
+                  );
+                })}
+              </svg>
+            )}
           </div>
         </div>
       )}

@@ -85,7 +85,7 @@ export function FundsPage() {
           </button>;
         })}
       </div>
-      <CashFlow entries={activeEntries} date={date} onMonth={setDate} title={activeFund.name + ' cash flow'} />
+      <CashFlow lineChart entries={activeEntries} date={date} onMonth={setDate} title={activeFund.name + ' cash flow'} />
       <TransactionTable key={activeFund.id + date.slice(0, 7)} entries={monthEntries} title={activeFund.name + ' activity'}
         subtitle={periodLabel(date, 'Monthly')} actions={<div className="heading-actions"><DateStepper date={date} onChange={setDate} />
           <button className="button primary" onClick={add}><Plus size={17} />Add activity</button></div>} onAdd={add} {...listProps} />

@@ -754,6 +754,13 @@ select {
   bottom: -23px;
   font-weight: 750;
 }
+.cash-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+}
 .chart-bar {
   position: absolute;
   width: min(27%, 23px);
