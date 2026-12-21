@@ -300,6 +300,7 @@ export function CategoryBreakdown({
   category = "",
   period,
 }) {
+  const [expanded, setExpanded] = useState(false);
   const grouped = new Map();
   const counts = new Map();
   let count = 0;
@@ -315,7 +316,7 @@ export function CategoryBreakdown({
   const total = sorted.reduce((sum, [, cents]) => sum + cents, 0);
   const magnitude = sorted.reduce((sum, [, cents]) => sum + Math.abs(cents), 0);
   const chartGroups =
-    sorted.length <= 5
+    expanded || sorted.length <= 5
       ? sorted
       : [
           ...sorted.slice(0, 4),
@@ -355,9 +356,20 @@ export function CategoryBreakdown({
               : "Select a category to see its transactions"}
           </p>
         </div>
-        <span className="panel-icon">
-          <Donut size={18} aria-hidden="true" />
-        </span>
+        {!loading && sorted.length > 0 && (dashboard || expanded || sorted.length > 4) ? (
+          <button
+            type="button"
+            className="category-toggle"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            {expanded ? "Collapse" : "Expand"}
+          </button>
+        ) : (
+          <span className="panel-icon">
+            <Donut size={18} aria-hidden="true" />
+          </span>
+        )}
       </div>
       {loading ? (
         <div
@@ -392,10 +404,10 @@ export function CategoryBreakdown({
               <strong>{money(total)}</strong>
             </div>
           </div>
-          <div className="category-legend">
+          <div className={expanded ? "category-legend expanded" : "category-legend"}>
             {(dashboard ? chartGroups : sorted).map(([name, cents], index) => {
-              const remaining = dashboard && sorted.length > 5 && index === 4;
-              const color = palette[dashboard ? index : Math.min(index, 4)];
+              const remaining = dashboard && !expanded && sorted.length > 5 && index === 4;
+              const color = palette[expanded ? index % palette.length : Math.min(index, 4)];
               const share = magnitude ? Math.abs(cents) / magnitude : 0;
               const percentage =
                 share > 0 && share < 0.0001
@@ -408,7 +420,7 @@ export function CategoryBreakdown({
                     {name}
                     {!remaining && <small>{averageLabel(cents, counts.get(name))}</small>}
                   </span>
-                  {dashboard ? (
+                  {dashboard && !expanded ? (
                     <strong>{Math.round(share * 100)}%</strong>
                   ) : (
                     <strong className="category-totals">
