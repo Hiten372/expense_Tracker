@@ -161,6 +161,22 @@ export function SpendingTrend({ entries, date, range = "Monthly", category, load
   );
 }
 
+// Keep the curve within adjacent values so it never invents a peak or deficit.
+function smoothPath(ys) {
+  if (ys.length < 2) return "";
+  const slopes = ys.map((y, i) => {
+    if (!i) return ys[1] - y;
+    if (i === ys.length - 1) return y - ys[i - 1];
+    const left = y - ys[i - 1];
+    const right = ys[i + 1] - y;
+    return left * right > 0 ? (2 * left * right) / (left + right) : 0;
+  });
+  return ys.map((y, i) => {
+    if (!i) return `M 0.5 ${y}`;
+    return `C ${i - 1/6} ${ys[i - 1] + slopes[i - 1]/3} ${i + 1/6} ${y - slopes[i]/3} ${i + 0.5} ${y}`;
+  }).join(" ");
+}
+
 export function CashFlow({
   entries,
   date,
@@ -217,6 +233,7 @@ export function CashFlow({
   const values = series.flatMap(({ totals }) => [
     totals.income,
     totals.expense,
+    ...(lineChart ? [] : [totals.income - totals.expense]),
   ]);
   const positive = Math.max(0, ...values);
   const negative = Math.abs(Math.min(0, ...values));
@@ -224,6 +241,7 @@ export function CashFlow({
   const high = Math.ceil(positive / step) * step;
   const low = -Math.ceil(negative / step) * step;
   const span = high - low || 1;
+  const netY = series.map(({ totals }) => 100 * (high - (totals.income - totals.expense)) / span);
   const zero = (high / span) * 100;
   const ticks = Array.from(
     { length: Math.round((high - low) / step) + 1 },
@@ -253,7 +271,7 @@ export function CashFlow({
   }
 
   return (
-    <section className="panel cash-panel">
+    <section className={lineChart ? "panel cash-panel" : "panel cash-panel cash-combo"}>
       <div className="panel-heading">
         <div>
           <h2>{title}</h2>
@@ -287,10 +305,12 @@ export function CashFlow({
         <span>
           <i className="expense" /> Expenses
         </span>
+        {!lineChart && <span><i className="net" /> Net cash flow</span>}
         {showDetails && (
           <strong className="chart-detail">
             {activeBucket.label} · {money(activeBucket.totals.income)} in ·{" "}
             {money(activeBucket.totals.expense)} out
+            {!lineChart && " · " + money(activeBucket.totals.income - activeBucket.totals.expense) + " net"}
           </strong>
         )}
       </div>
@@ -346,7 +366,8 @@ export function CashFlow({
                   ", income " +
                   money(totals.income) +
                   ", expenses " +
-                  money(totals.expense)
+                  money(totals.expense) +
+                  (lineChart ? "" : ", net cash flow " + money(totals.income - totals.expense))
                 }
                 title={
                   label +
@@ -354,7 +375,8 @@ export function CashFlow({
                   money(totals.income) +
                   " income · " +
                   money(totals.expense) +
-                  " expenses"
+                  " expenses" +
+                  (lineChart ? "" : " · " + money(totals.income - totals.expense) + " net")
                 }
                 onMouseEnter={() => setInspected(key)}
                 onMouseLeave={() => setInspected(null)}
@@ -369,6 +391,18 @@ export function CashFlow({
                 </span>
               </button>
             ))}
+            {!lineChart && (
+              <svg className="cash-lines" width="100%" height="100%" aria-hidden="true">
+                <svg width="100%" height="100%" viewBox={`0 0 ${series.length} 100`} preserveAspectRatio="none" overflow="visible">
+                  <path d={smoothPath(netY)} fill="none" stroke="var(--net-line)" strokeWidth="2.5"
+                    strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                </svg>
+                {series.map(({ key }, i) => (key === activeBucket?.key || series.length === 1) && (
+                  <circle key={key} cx={100 * (i + 0.5) / series.length + "%"} cy={netY[i] + "%"}
+                    r="4" fill="var(--net-line)" stroke="var(--surface)" strokeWidth="1.5" />
+                ))}
+              </svg>
+            )}
             {lineChart && (
               <svg className="cash-lines" width="100%" height="100%" aria-hidden="true">
                 {["income", "expense"].map((type) => {

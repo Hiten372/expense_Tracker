@@ -754,6 +754,22 @@ select {
   bottom: -23px;
   font-weight: 750;
 }
+.cash-combo {
+  --net-line: light-dark(#981b3b, #ffd6df);
+}
+.cash-combo .chart-legend .income,
+.cash-combo .chart-bar.income {
+  background: light-dark(#46b97a, #60cc91);
+}
+.cash-combo .chart-legend .expense,
+.cash-combo .chart-bar.expense {
+  background: light-dark(#ed7464, #ff8975);
+}
+.cash-combo .chart-legend .net {
+  width: 18px;
+  height: 3px;
+  background: var(--net-line);
+}
 .cash-lines {
   position: absolute;
   inset: 0;
