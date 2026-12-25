@@ -58,19 +58,8 @@ export async function loadDashboard() {
     return null;
   }
 
-  // Both data endpoints independently authorize the session cookie.
-  const [session, ledger] = await Promise.all([getSession(), getLedger(jar.toString())]);
-  return session && ledger ? { user: session.user, ledger } : null;
-}
-
-async function getLedger(cookie) {
-  const [transactions, accounts] = await Promise.all([
-    request('/transactions', cookie),
-    request('/funds', cookie),
-  ]);
-  if (transactions.status === 401 || accounts.status === 401) return null;
-  if (!transactions.ok || !accounts.ok) throw new Error('Ledger could not load your data.');
-
-  const [{ entries }, { funds }] = await Promise.all([transactions.json(), accounts.json()]);
-  return { entries, funds };
+  const response = await request('/dashboard', jar.toString());
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error('Ledger could not load your data.');
+  return response.json();
 }

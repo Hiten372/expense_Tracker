@@ -1,5 +1,5 @@
 ﻿import bcrypt from 'bcrypt';
-import { randomUUID } from 'node:crypto';
+import { timed } from '../performance.js';
 
 const workFactor = 12;
 const publicUser = ({ id, email }) => ({ id, email });
@@ -13,14 +13,15 @@ function credentials(body) {
 }
 
 export function authController(store, session) {
-  let dummyHash;
+  // Precomputed cost-12 hash for a discarded random password. Always compare on a miss.
+  const dummyHash = '$2b$12$80KLK02xzCM38B4cUrKWL.yFN1tJLos.WdrDJy1aXuB/dK24ML/QO';
   return {
     async register(req, res) {
       const input = credentials(req.body);
       if (!input || input.password.length < 8) {
         return res.status(400).json({ error: 'Enter a valid email and a password of at least 8 characters and at most 72 UTF-8 bytes.' });
       }
-      const passwordHash = await bcrypt.hash(input.password, workFactor);
+      const passwordHash = await timed('bcrypt.hash', () => bcrypt.hash(input.password, workFactor));
       let user;
       try {
         user = await store.createUser(input.email, passwordHash);
@@ -35,8 +36,8 @@ export function authController(store, session) {
       const input = credentials(req.body);
       if (!input) return res.status(401).json({ error: 'Email or password is incorrect.' });
       const user = await store.findUserByEmail(input.email);
-      const hash = user?.passwordHash || await (dummyHash ||= bcrypt.hash(randomUUID(), workFactor));
-      const matches = await bcrypt.compare(input.password, hash);
+      const hash = user?.passwordHash || dummyHash;
+      const matches = await timed('bcrypt.compare', () => bcrypt.compare(input.password, hash));
       if (!user || !matches) return res.status(401).json({ error: 'Email or password is incorrect.' });
       session.issue(res, user.id);
       res.json({ user: publicUser(user) });

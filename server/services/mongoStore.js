@@ -1,4 +1,5 @@
-﻿import { randomUUID } from "node:crypto";
+import { timed } from '../performance.js';
+import { createHash, randomUUID } from "node:crypto";
 import { Transaction } from "../models/transaction.js";
 import { Fund } from "../models/fund.js";
 import { User } from "../models/user.js";
@@ -7,6 +8,9 @@ const clientRecord = ({ _id, ownerId, nameKey, ...fields }) => ({
   id: _id,
   ...fields,
 });
+
+const fields = 'date type category description cents fundId';
+const history = ownerId => Transaction.find({ ownerId, type: { $in: ['income', 'expense'] } }).lean();
 
 export async function openMongoStore() {
   await Promise.all([Transaction.init(), Fund.init(), User.init()]);
@@ -41,23 +45,43 @@ export async function openMongoStore() {
       );
     },
     async findUserByEmail(email) {
-      const user = await User.findOne({ email }).select("+passwordHash").lean();
+      const user = await timed('user.email', () => User.findOne({ email }).select('email passwordHash').lean());
       return user && clientRecord(user);
     },
     async findUser(id) {
-      const user = await User.findById(id).lean();
+      const user = await timed('user.id', () => User.findById(id).select('email').lean());
       return user && clientRecord(user);
     },
     async list(ownerId) {
-      return (await Transaction.find({ ownerId, type: { $in: ['income', 'expense'] } }).lean()).map(clientRecord);
+      return timed('transactions.history', async () => {
+        const rows = await history(ownerId);
+        return rows.map(({ _id, date, type, category, description, cents, fundId }) =>
+          ({ id: _id, date, type, category, description, cents, fundId }));
+      });
+    },
+    async page(ownerId, limit, cursor) {
+      const query = history(ownerId).select(fields);
+      if (cursor) {
+        query.or([
+          { date: { $lt: cursor.date } },
+          { date: cursor.date, _id: { $lt: cursor.id } },
+        ]);
+      }
+      const rows = await timed('transactions.page', () =>
+        query.sort({ date: -1, _id: -1 }).limit(limit + 1));
+      const entries = rows.slice(0, limit).map(clientRecord);
+      const last = entries.at(-1);
+      const nextCursor = rows.length > limit
+        ? Buffer.from(JSON.stringify([last.date, last.id])).toString('base64url') : null;
+      return { entries, nextCursor };
     },
     async listFunds(ownerId) {
-      return (await Fund.find({ ownerId }).sort({ name: 1 }).lean()).map(
+      return (await Fund.find({ ownerId }).select('name').sort({ name: 1 }).lean()).map(
         clientRecord,
       );
     },
     async ownsFund(ownerId, id) {
-      return Boolean(await Fund.exists({ _id: id, ownerId }));
+      return Boolean(await timed('fund.ownership', () => Fund.exists({ _id: id, ownerId })));
     },
     async createFund(ownerId, name) {
       return clientRecord(
@@ -71,18 +95,28 @@ export async function openMongoStore() {
         ).toObject(),
       );
     },
-    async save(ownerId, id, values) {
+    async save(ownerId, id, values, key) {
       if (!id) {
-        return clientRecord(
-          (
-            await Transaction.create({ ...values, _id: randomUUID(), ownerId })
-          ).toObject(),
-        );
+        const _id = key ? createHash('sha256').update(ownerId + ':' + key).digest('hex') : randomUUID();
+        try {
+          const item = await timed('transaction.insert', () =>
+            Transaction.create({ ...values, _id, ownerId }));
+          return clientRecord(item.toObject());
+        } catch (error) {
+          if (!key || error.code !== 11000) throw error;
+          // Only a replay needs a read. Never overwrite a later edit.
+          const existing = await Transaction.findOne({ _id, ownerId }).select(fields).lean();
+          if (!existing) throw error;
+          if (Object.keys(values).some(field => existing[field] !== values[field])) {
+            throw Object.assign(new Error('Conflicting retry'), { status: 409 });
+          }
+          return clientRecord(existing);
+        }
       }
       const item = await Transaction.findOneAndUpdate(
         { _id: id, ownerId },
         { $set: values },
-        { new: true },
+        { returnDocument: 'after', runValidators: true, projection: fields },
       ).lean();
       return item && clientRecord(item);
     },

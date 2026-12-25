@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useAuth } from '../services/auth.jsx';
 import { categoryNames, types } from '../utils/ledger.js';
@@ -19,15 +19,19 @@ export function TransactionDialog({ demoHidden, setDemoHidden, userId, transacti
     type: 'expense', category: '', amount: '', description: '',
   });
   const [creatingCategory, setCreatingCategory] = useState(false);
+  const submitted = useRef(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(initialError);
   const fundId = fields.fundId || '';
   const categoryKey = fundId ? `fund:${fundId}:${fields.type}` : fields.type;
   const removed = hidden[categoryKey] || [];
   const matchesScope = (item) => item?.type === fields.type && (item.fundId || '') === fundId;
+  const savedCategories = useMemo(() => [...new Set(entries
+    .filter(item => item.type === fields.type && (item.fundId || '') === fundId)
+    .map(item => item.category))], [entries, fields.type, fundId]);
   const categories = [...new Set([
     ...(fundId ? [] : categoryNames[fields.type]),
-    ...entries.filter(matchesScope).map((item) => item.category),
+    ...savedCategories,
     ...(matchesScope(draft) ? [draft.category] : []),
     ...(matchesScope(transaction) ? [transaction.category] : []),
     ...removed,
@@ -71,7 +75,7 @@ export function TransactionDialog({ demoHidden, setDemoHidden, userId, transacti
   }
   async function submit(event) {
     event.preventDefault();
-    if (saving) return;
+    if (submitted.current) return;
     const cents = Math.round(Number(fields.amount) * 100);
     if (!Number.isSafeInteger(cents) || cents === 0 || Math.abs(cents) > 100000000000) {
       setError('Enter a nonzero amount up to ₹100 crore.');
@@ -83,6 +87,7 @@ export function TransactionDialog({ demoHidden, setDemoHidden, userId, transacti
       return;
     }
     const category = categories.find((item) => item.toLowerCase() === name.toLowerCase()) || name;
+    submitted.current = true;
     setSaving(true);
     setError('');
     const values = { ...fields, category, cents };
@@ -96,9 +101,11 @@ export function TransactionDialog({ demoHidden, setDemoHidden, userId, transacti
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(values),
       });
+      if (result?.id !== transaction.id) throw new Error('Update unconfirmed. Please retry.');
       onSaved(result);
     } catch (failure) {
       setError(failure.message);
+      submitted.current = false;
       setSaving(false);
     }
   }

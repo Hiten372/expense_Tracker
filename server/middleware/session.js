@@ -1,4 +1,5 @@
-﻿import jwt from "jsonwebtoken";
+import { createSecretKey } from 'node:crypto';
+import jwt from "jsonwebtoken";
 
 const cookieName = "ledger_session";
 const sessionSeconds = 8 * 60 * 60;
@@ -11,6 +12,7 @@ export function createSession(secret) {
       "Set JWT_SECRET to a random value of at least 32 bytes in server/.env.",
     );
   }
+  const key = createSecretKey(Buffer.from(secret));
   const cookie = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -19,7 +21,7 @@ export function createSession(secret) {
   };
   return {
     issue(res, userId) {
-      const token = jwt.sign({}, secret, {
+      const token = jwt.sign({}, key, {
         algorithm: "HS256",
         subject: userId,
         issuer,
@@ -41,7 +43,7 @@ export function createSession(secret) {
         .find((item) => item.startsWith(cookieName + "="));
       if (pair) {
         try {
-          const claims = jwt.verify(pair.slice(cookieName.length + 1), secret, {
+          const claims = jwt.verify(pair.slice(cookieName.length + 1), key, {
             algorithms: ["HS256"],
             issuer,
             audience,

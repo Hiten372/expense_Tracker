@@ -72,6 +72,8 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
   }
   async function createTransaction(draft) {
     const id = 'pending-' + nextId.current++;
+    const key = dialog.key || Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      byte => byte.toString(16).padStart(2, '0')).join('');
     const pending = { ...draft, id, pending: true, description: draft.description.trim() || draft.category };
     setEntries((items) => [...items, pending]);
     setDate(draft.date);
@@ -80,7 +82,7 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
     try {
       const item = await api('/transactions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
         body: JSON.stringify(draft),
         keepalive: true,
       });
@@ -89,7 +91,8 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
       setNotice({ text: 'Transaction added.' });
     } catch (error) {
       setEntries((items) => items.filter((entry) => entry.id !== id));
-      setFailedAdds((queue) => [...queue, { id, draft, error: error.message }]);
+      setFailedAdds((queue) => [...queue, { id, draft, key, error: error.status === 409
+        ? 'This request was already saved with different details. Refresh to review it.' : error.message }]);
     }
   }
   function saved(item) {
@@ -129,13 +132,13 @@ export function LedgerLayout({ children, user, ledger, initialDate }) {
   const addTransaction = (defaultDate = today(), fundId = '') => setEditing({ defaultDate, fundId });
   const journalEntries = useMemo(() => entries.filter((item) => !item.fundId), [entries]);
   const fundEntries = useMemo(() => entries.filter((item) => Boolean(item.fundId)), [entries]);
-  const context = {
+  const context = useMemo(() => ({
     base, guest, date, setDate, funds, createFund, addTransaction, journalEntries, fundEntries,
     listProps: {
       onEdit: (item) => setEditing({ item, defaultDate: item.date, fundId: item.fundId || '' }),
       onDelete: setDeleting,
     },
-  };
+  }), [base, guest, date, funds, journalEntries, fundEntries]);
 
   return <div className="app-shell">
     <a className="skip-link" href="#ledger-main">Skip to content</a>
