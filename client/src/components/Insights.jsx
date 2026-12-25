@@ -14,6 +14,7 @@ import { EmptyState } from "./TransactionTable.jsx";
 
 const metricIcons = {
   balance: Wallet,
+  change: BarChart3,
   income: ArrowDownLeft,
   expense: ArrowUpRight,
   opening: CircleDollarSign,
@@ -46,8 +47,8 @@ export function Metric({ label, cents, type, description, loading, count }) {
       {loading ? (
         <span className="metric-skeleton" aria-label="Loading" />
       ) : (
-        <strong className={type === "balance" && cents !== 0
-          ? (cents > 0 ? "positive" : "negative")
+        <strong className={type === "change" || (type === "balance" && cents !== 0)
+          ? (cents < 0 ? "negative" : "positive")
           : undefined}>
           {money(cents)}
         </strong>

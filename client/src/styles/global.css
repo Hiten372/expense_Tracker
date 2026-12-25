@@ -521,6 +521,7 @@ p {
   height: 36px;
   flex: 0 0 auto;
 }
+.metric-icon.change,
 .metric-icon.balance {
   background: #e2f2e9;
   color: #335ac7;
@@ -1205,7 +1206,21 @@ tbody tr:hover {
 .summary-table td {
   font-variant-numeric: tabular-nums;
 }
-.overview-metrics, .fund-metrics {
+.overview-metrics {
+  grid-template-columns: 1.2fr 1fr 0.9fr 1fr;
+}
+.metric-card:not(.hero-metric) strong.positive {
+  color: #108165;
+}
+.metric-card:not(.hero-metric) strong.negative {
+  color: #bf3030;
+}
+@media (max-width: 1090px) {
+  .overview-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.fund-metrics {
   grid-template-columns: 1.2fr 1fr 1fr;
 }
 .fund-list {
@@ -1759,7 +1774,7 @@ dialog form,
   .overview-metrics, .fund-metrics {
     grid-template-columns: 1fr 1fr;
   }
-  .overview-metrics .hero-metric, .fund-metrics .hero-metric {
+  .fund-metrics .hero-metric {
     grid-column: 1 / -1;
   }
   .transaction-panel .panel-heading:has(.heading-actions) {
